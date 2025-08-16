@@ -455,6 +455,8 @@ def main():
         tester.test_get_player,
         tester.test_update_player,
         tester.test_level_completion,
+        tester.test_level_progression,
+        tester.test_certificate_requirements,
         tester.test_store_purchase,
         tester.test_error_handling
     ]
