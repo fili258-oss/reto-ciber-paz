@@ -20,6 +20,19 @@ body {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
+/* Space background for the phishing game */
+.space-background {
+  background: 
+    radial-gradient(2px 2px at 20px 30px, white, transparent),
+    radial-gradient(2px 2px at 40px 70px, white, transparent),
+    radial-gradient(1px 1px at 90px 40px, white, transparent),
+    radial-gradient(1px 1px at 130px 80px, white, transparent),
+    radial-gradient(2px 2px at 160px 30px, white, transparent),
+    linear-gradient(135deg, #0c0c2d 0%, #1a1a4a 50%, #2d1b69 100%);
+  background-repeat: repeat;
+  background-size: 200px 100px;
+}
+
 /* Game-specific styles */
 .game-area {
   position: relative;
@@ -38,14 +51,14 @@ body {
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   max-width: 200px;
   text-align: center;
   word-wrap: break-word;
   transform: translateX(-50%);
   transition: all 0.1s ease-out;
   pointer-events: none;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   border: 2px solid;
   z-index: 10;
 }
@@ -54,12 +67,14 @@ body {
   background: linear-gradient(135deg, #10b981, #059669);
   color: white;
   border-color: #34d399;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
 }
 
 .game-message.bad {
   background: linear-gradient(135deg, #ef4444, #dc2626);
   color: white;
   border-color: #f87171;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
 }
 
 .player-character {
@@ -100,6 +115,15 @@ body {
   }
 }
 
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 .animate-slide-in {
   animation: slideInUp 0.5s ease-out;
 }
@@ -110,6 +134,30 @@ body {
 
 .animate-fade-in {
   animation: fadeIn 0.3s ease-out;
+}
+
+.animate-twinkle {
+  animation: twinkle 2s infinite;
+}
+
+/* Certificate print styles */
+@media print {
+  .certificate-print {
+    background: white !important;
+    color: black !important;
+  }
+  
+  .certificate-print .bg-gradient-to-br,
+  .certificate-print .bg-yellow-100,
+  .certificate-print .bg-green-100,
+  .certificate-print .bg-purple-100 {
+    background: white !important;
+    border: 2px solid #333 !important;
+  }
+  
+  .certificate-print button {
+    display: none !important;
+  }
 }
 
 /* Responsive touch targets */
@@ -168,6 +216,17 @@ body {
     background: #ef4444;
     border-color: #dc2626;
   }
+  
+  /* Ensure text is always readable */
+  .text-gray-400,
+  .text-gray-500 {
+    color: #ffffff !important;
+  }
+  
+  .bg-gray-800 {
+    background-color: #1f2937 !important;
+    border: 2px solid #ffffff !important;
+  }
 }
 
 /* Reduced motion support */
@@ -179,14 +238,15 @@ body {
   
   .animate-slide-in,
   .animate-pulse,
-  .animate-fade-in {
+  .animate-fade-in,
+  .animate-twinkle {
     animation: none;
   }
 }
 
 /* Focus indicators for accessibility */
 button:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 3px solid #3b82f6;
   outline-offset: 2px;
 }
 
@@ -194,4 +254,43 @@ button:focus-visible {
 .loading {
   opacity: 0.6;
   pointer-events: none;
+}
+
+/* Improved contrast for better visibility */
+.text-opacity-80 {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Better badge contrast */
+.badge-improved {
+  background-color: rgba(59, 130, 246, 0.9) !important;
+  color: white !important;
+  border: 2px solid rgba(59, 130, 246, 1) !important;
+  font-weight: 600 !important;
+}
+
+/* Card improvements for better contrast */
+.card-improved {
+  background-color: rgba(31, 41, 55, 0.95) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 2px solid rgba(59, 130, 246, 0.5) !important;
+}
+
+/* Button improvements */
+.button-improved {
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Space theme enhancements */
+.space-message-good {
+  background: linear-gradient(135deg, #10b981, #059669);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+  border: 2px solid #34d399;
+}
+
+.space-message-bad {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+  border: 2px solid #f87171;
 }

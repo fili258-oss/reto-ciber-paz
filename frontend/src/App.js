@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card';
 import { Badge } from './components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './components/ui/dialog';
 import { Progress } from './components/ui/progress';
-import { Coins, Heart, Shield, Zap, Crown, Flame, Rainbow, Code, Trophy, Users, Play, ShoppingCart, Info } from 'lucide-react';
+import { Coins, Heart, Shield, Zap, Crown, Flame, Rainbow, Code, Trophy, Users, Play, ShoppingCart, Info, Rocket, Asterisk, Star, Download } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -32,7 +32,7 @@ const GAME_STATES = {
 
 // Skin configurations
 const SKIN_CONFIGS = {
-  default: { color: '#3B82F6', icon: Shield },
+  default: { color: '#3B82F6', icon: Rocket },
   cyber_knight: { color: '#8B5CF6', icon: Crown },
   code_ninja: { color: '#10B981', icon: Code },
   rainbow_guardian: { color: '#F59E0B', icon: Rainbow },
@@ -121,27 +121,28 @@ function App() {
 
     return (
       <div className="min-h-screen bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-md bg-white shadow-2xl">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold text-blue-800">
               Guardianes de la CiberPaz
             </CardTitle>
-            <p className="text-gray-600">¡Aprende ciberseguridad jugando!</p>
+            <p className="text-gray-700 font-medium">¡Aprende ciberseguridad jugando!</p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-2">Tu nombre completo:</label>
+              <label className="block text-sm font-medium mb-2 text-gray-800">Tu nombre completo:</label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ingresa tu nombre"
                 onKeyPress={(e) => e.key === 'Enter' && handleRegister()}
+                className="text-gray-800 border-gray-300"
               />
             </div>
             <Button 
               onClick={handleRegister} 
               disabled={!name.trim() || isLoading}
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg py-3"
             >
               {isLoading ? 'Registrando...' : 'Comenzar Aventura'}
             </Button>
@@ -153,7 +154,7 @@ function App() {
 
   // Main Menu Component
   const MainMenu = () => {
-    const SkinIcon = SKIN_CONFIGS[player?.current_skin || 'default']?.icon || Shield;
+    const SkinIcon = SKIN_CONFIGS[player?.current_skin || 'default']?.icon || Rocket;
     
     // Check if player qualifies for certificate
     const qualifiesForCertificate = player?.level1_score >= 10 && player?.level2_score >= 5;
@@ -163,8 +164,8 @@ function App() {
         <div className="container mx-auto px-4 py-8">
           {/* Header */}
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold mb-2 text-white">Guardianes de la CiberPaz</h1>
-            <p className="text-lg text-gray-200">¡Protege el mundo digital!</p>
+            <h1 className="text-4xl font-bold mb-2 text-white drop-shadow-lg">Guardianes de la CiberPaz</h1>
+            <p className="text-lg text-gray-100">¡Protege el mundo digital!</p>
           </div>
 
           {/* Player Info */}
@@ -174,11 +175,11 @@ function App() {
               <span className="text-xl font-semibold text-white">¡Hola, {player?.name}!</span>
             </div>
             <div className="flex items-center gap-4">
-              <Badge variant="secondary" className="flex items-center gap-1 bg-yellow-600 text-white border-yellow-500">
+              <Badge className="flex items-center gap-1 bg-yellow-600 text-white border-yellow-500 text-base px-3 py-1">
                 <Coins className="w-4 h-4" />
                 {player?.coins || 0}
               </Badge>
-              <Badge variant="outline" className="flex items-center gap-1 bg-blue-600 text-white border-blue-400">
+              <Badge className="flex items-center gap-1 bg-blue-600 text-white border-blue-400 text-base px-3 py-1">
                 <Users className="w-4 h-4" />
                 {gameStats.total_players} jugadores
               </Badge>
@@ -187,15 +188,15 @@ function App() {
 
           {/* Certificate notification */}
           {qualifiesForCertificate && (
-            <div className="mb-6 p-4 bg-gradient-to-r from-yellow-600 to-yellow-500 rounded-lg text-center">
+            <div className="mb-6 p-4 bg-gradient-to-r from-yellow-600 to-yellow-500 rounded-lg text-center shadow-lg">
               <div className="flex items-center justify-center gap-2 mb-2">
                 <Trophy className="w-6 h-6 text-white" />
                 <span className="text-xl font-bold text-white">¡Felicitaciones!</span>
               </div>
-              <p className="text-white mb-3">Has completado todos los niveles. ¡Mereces un certificado!</p>
+              <p className="text-white mb-3 font-medium">Has completado todos los niveles. ¡Mereces un certificado!</p>
               <Button
                 onClick={() => setGameState(GAME_STATES.CERTIFICATE)}
-                className="bg-white text-yellow-600 hover:bg-gray-100 font-bold"
+                className="bg-white text-yellow-600 hover:bg-gray-100 font-bold px-6 py-2"
               >
                 <Trophy className="w-4 h-4 mr-2" />
                 Ver mi Certificado
@@ -207,7 +208,7 @@ function App() {
           <div className="grid gap-6 max-w-2xl mx-auto">
             <Button
               onClick={() => setGameState(GAME_STATES.LEVEL_SELECT)}
-              className="h-20 text-xl bg-green-600 hover:bg-green-700 flex items-center gap-3 text-white font-bold"
+              className="h-20 text-xl bg-green-600 hover:bg-green-700 flex items-center gap-3 text-white font-bold shadow-lg"
             >
               <Play className="w-8 h-8" />
               Jugar
@@ -215,8 +216,7 @@ function App() {
             
             <Button
               onClick={() => setGameState(GAME_STATES.STORE)}
-              variant="outline"
-              className="h-16 text-lg flex items-center gap-3 bg-purple-600 text-white border-purple-400 hover:bg-purple-700"
+              className="h-16 text-lg flex items-center gap-3 bg-purple-600 text-white hover:bg-purple-700 font-bold shadow-lg"
             >
               <ShoppingCart className="w-6 h-6" />
               Tienda de Skins
@@ -224,8 +224,7 @@ function App() {
             
             <Button
               onClick={() => setGameState(GAME_STATES.CREDITS)}
-              variant="outline"
-              className="h-16 text-lg flex items-center gap-3 bg-indigo-600 text-white border-indigo-400 hover:bg-indigo-700"
+              className="h-16 text-lg flex items-center gap-3 bg-indigo-600 text-white hover:bg-indigo-700 font-bold shadow-lg"
             >
               <Info className="w-6 h-6" />
               Créditos
@@ -244,34 +243,33 @@ function App() {
           <div className="text-center mb-8">
             <Button 
               onClick={() => setGameState(GAME_STATES.MAIN_MENU)}
-              variant="outline" 
-              className="mb-4"
+              className="mb-4 bg-gray-600 text-white hover:bg-gray-700 font-medium"
             >
               ← Volver
             </Button>
-            <h1 className="text-3xl font-bold">Selecciona tu Misión</h1>
+            <h1 className="text-3xl font-bold text-white">Selecciona tu Misión</h1>
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
             {/* Level 1 - Phishing */}
-            <Card className="bg-green-800/30 border-green-500">
+            <Card className="bg-gray-800 border-green-500 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-green-300">
-                  <Shield className="w-6 h-6" />
-                  Nivel 1: Anti-Phishing
+                  <Rocket className="w-6 h-6" />
+                  Nivel 1: Defensor Espacial
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-green-100">
-                  Aprende a identificar mensajes peligrosos que intentan robar tu información.
+                <p className="text-green-100 font-medium">
+                  Navega por el espacio y evita los meteoritos maliciosos que intentan dañar tu nave.
                 </p>
                 <div className="text-sm text-green-200">
-                  <div>Mejor puntaje: {player?.level1_score || 0}</div>
-                  <div>Mecánica: Movimiento libre</div>
+                  <div className="font-medium">Mejor puntaje: {player?.level1_score || 0}</div>
+                  <div>Mecánica: Movimiento libre espacial</div>
                 </div>
                 <Button 
                   onClick={() => setGameState(GAME_STATES.PHISHING_INTRO)}
-                  className="w-full bg-green-600 hover:bg-green-700"
+                  className="w-full bg-green-600 hover:bg-green-700 text-white font-bold"
                 >
                   Comenzar Misión
                 </Button>
@@ -279,7 +277,7 @@ function App() {
             </Card>
 
             {/* Level 2 - Cyberbullying */}
-            <Card className={`${player?.level2_unlocked ? 'bg-orange-800/30 border-orange-500' : 'bg-gray-800/30 border-gray-500'}`}>
+            <Card className={`${player?.level2_unlocked ? 'bg-gray-800 border-orange-500' : 'bg-gray-700 border-gray-500'} shadow-lg`}>
               <CardHeader>
                 <CardTitle className={`flex items-center gap-2 ${player?.level2_unlocked ? 'text-orange-300' : 'text-gray-400'}`}>
                   <Heart className="w-6 h-6" />
@@ -287,26 +285,26 @@ function App() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className={player?.level2_unlocked ? 'text-orange-100' : 'text-gray-400'}>
+                <p className={player?.level2_unlocked ? 'text-orange-100 font-medium' : 'text-gray-400'}>
                   Aprende a reconocer y combatir el ciberacoso en línea.
                 </p>
                 <div className={`text-sm ${player?.level2_unlocked ? 'text-orange-200' : 'text-gray-500'}`}>
-                  <div>Mejor puntaje: {player?.level2_score || 0}</div>
-                  <div>Mecánica: Clasificación rápida</div>
+                  <div className="font-medium">Mejor puntaje: {player?.level2_score || 0}</div>
+                  <div>Mecánica: Clasificación rápida (8 preguntas)</div>
                 </div>
                 {player?.level2_unlocked ? (
                   <Button 
                     onClick={() => setGameState(GAME_STATES.CYBERBULLYING_INTRO)}
-                    className="w-full bg-orange-600 hover:bg-orange-700"
+                    className="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold"
                   >
                     Comenzar Misión
                   </Button>
                 ) : (
                   <div className="text-center">
-                    <p className="text-gray-400 text-sm mb-2">
+                    <p className="text-gray-300 text-sm mb-2 font-medium">
                       Desbloquea con 10+ puntos en Nivel 1
                     </p>
-                    <Button disabled className="w-full">
+                    <Button disabled className="w-full bg-gray-600 text-gray-400">
                       Bloqueado
                     </Button>
                   </div>
@@ -322,37 +320,37 @@ function App() {
   // Phishing Game Components
   const PhishingIntro = () => {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-900 via-orange-900 to-yellow-900 text-white p-4">
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 text-white p-4">
         <div className="container mx-auto max-w-2xl">
-          <Card className="bg-black/30">
+          <Card className="bg-gray-800/90 border-blue-500 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-2xl">🎯 ¿Qué es el Phishing?</CardTitle>
+              <CardTitle className="text-center text-2xl text-blue-300">🚀 ¿Qué son los Ataques Espaciales?</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="text-lg">
-                <p className="mb-4">
-                  <strong>Phishing</strong> es cuando alguien se hace pasar por otro para engañarte y robar tu información personal.
+                <p className="mb-4 text-gray-100 font-medium">
+                  En el espacio digital, los <strong className="text-red-400">meteoritos maliciosos</strong> representan mensajes de phishing que intentan dañar tu nave con información falsa.
                 </p>
                 
                 <div className="grid md:grid-cols-2 gap-4 mb-6">
-                  <div className="bg-red-600/30 p-4 rounded">
-                    <h3 className="font-bold mb-2 text-red-300">❌ Mensaje Peligroso</h3>
-                    <p className="text-sm">"¡Tu cuenta será bloqueada! Haz clic aquí para confirmar tu contraseña"</p>
+                  <div className="bg-red-600/30 p-4 rounded-lg border border-red-500">
+                    <h3 className="font-bold mb-2 text-red-200">☄️ Meteorito Peligroso</h3>
+                    <p className="text-sm text-red-100">"¡Tu cuenta será bloqueada! Haz clic aquí para confirmar tu contraseña"</p>
                   </div>
-                  <div className="bg-green-600/30 p-4 rounded">
-                    <h3 className="font-bold mb-2 text-green-300">✅ Mensaje Seguro</h3>
-                    <p className="text-sm">"¡Feliz cumpleaños! Que tengas un día maravilloso"</p>
+                  <div className="bg-green-600/30 p-4 rounded-lg border border-green-500">
+                    <h3 className="font-bold mb-2 text-green-200">⭐ Estrella Segura</h3>
+                    <p className="text-sm text-green-100">"¡Feliz cumpleaños! Que tengas un día maravilloso"</p>
                   </div>
                 </div>
                 
-                <p className="text-yellow-200">
-                  ¡Tu misión es atrapar solo los mensajes seguros y evitar los peligrosos!
+                <p className="text-blue-200 font-medium">
+                  ¡Tu misión es recolectar solo las estrellas seguras y evitar los meteoritos peligrosos!
                 </p>
               </div>
               
               <Button 
                 onClick={() => setGameState(GAME_STATES.PHISHING_TUTORIAL)}
-                className="w-full bg-orange-600 hover:bg-orange-700 text-lg py-3"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white text-lg py-3 font-bold"
               >
                 Comenzar Tutorial
               </Button>
@@ -365,50 +363,50 @@ function App() {
 
   const PhishingTutorial = () => {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-900 via-indigo-900 to-purple-900 text-white p-4">
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 text-white p-4">
         <div className="container mx-auto max-w-2xl">
-          <Card className="bg-black/30">
+          <Card className="bg-gray-800/90 border-blue-500 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-2xl">🎮 Tutorial</CardTitle>
+              <CardTitle className="text-center text-2xl text-blue-300">🎮 Tutorial Espacial</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
                 <div className="text-center">
                   <div className="mb-4">
-                    <Shield className="w-16 h-16 mx-auto text-blue-400" />
-                    <p className="mt-2">¡Este eres tú, el Guardián!</p>
+                    <Rocket className="w-16 h-16 mx-auto text-blue-400" />
+                    <p className="mt-2 text-blue-200 font-medium">¡Esta es tu nave espacial!</p>
                   </div>
                 </div>
                 
-                <div className="bg-blue-600/20 p-4 rounded">
-                  <h3 className="font-bold mb-2">📱 En Móvil:</h3>
-                  <p>• Toca la pantalla para mover al guardián</p>
-                  <p>• Mantén presionado para movimiento continuo</p>
+                <div className="bg-blue-600/20 p-4 rounded-lg border border-blue-400">
+                  <h3 className="font-bold mb-2 text-blue-200">📱 En Móvil:</h3>
+                  <p className="text-blue-100">• Toca la pantalla para mover tu nave</p>
+                  <p className="text-blue-100">• Mantén presionado para movimiento continuo</p>
                 </div>
                 
-                <div className="bg-purple-600/20 p-4 rounded">
-                  <h3 className="font-bold mb-2">💻 En PC:</h3>
-                  <p>• Usa las flechas del teclado ←↑↓→</p>
-                  <p>• O mueve el mouse para controlar</p>
+                <div className="bg-purple-600/20 p-4 rounded-lg border border-purple-400">
+                  <h3 className="font-bold mb-2 text-purple-200">💻 En PC:</h3>
+                  <p className="text-purple-100">• Usa las flechas del teclado ←↑↓→</p>
+                  <p className="text-purple-100">• O mueve el mouse para controlar</p>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-green-600/30 p-3 rounded text-center">
-                    <div className="text-2xl mb-1">💚</div>
-                    <p className="text-sm">Atrapa VERDES<br/>+1 punto, +monedas</p>
+                  <div className="bg-green-600/30 p-3 rounded-lg text-center border border-green-500">
+                    <div className="text-2xl mb-1">⭐</div>
+                    <p className="text-sm text-green-100 font-medium">Recolecta ESTRELLAS<br/>+1 punto, +monedas</p>
                   </div>
-                  <div className="bg-red-600/30 p-3 rounded text-center">
-                    <div className="text-2xl mb-1">❤️</div>
-                    <p className="text-sm">Evita ROJOS<br/>-1 vida</p>
+                  <div className="bg-red-600/30 p-3 rounded-lg text-center border border-red-500">
+                    <div className="text-2xl mb-1">☄️</div>
+                    <p className="text-sm text-red-100 font-medium">Evita METEORITOS<br/>-1 vida</p>
                   </div>
                 </div>
               </div>
               
               <Button 
                 onClick={() => startPhishingGame()}
-                className="w-full bg-green-600 hover:bg-green-700 text-lg py-3"
+                className="w-full bg-green-600 hover:bg-green-700 text-white text-lg py-3 font-bold"
               >
-                ¡Comenzar Juego!
+                ¡Iniciar Misión Espacial!
               </Button>
             </CardContent>
           </Card>
@@ -466,7 +464,7 @@ function App() {
 
   // Phishing Game Component
   const PhishingGame = () => {
-    const SkinIcon = SKIN_CONFIGS[player?.current_skin || 'default']?.icon || Shield;
+    const SkinIcon = SKIN_CONFIGS[player?.current_skin || 'default']?.icon || Rocket;
     const skinColor = SKIN_CONFIGS[player?.current_skin || 'default']?.color || '#3B82F6';
 
     // Handle player movement
@@ -564,19 +562,19 @@ function App() {
     }, [lives]);
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-900 via-blue-900 to-purple-900 text-white">
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-black text-white space-background">
         {/* Game UI */}
-        <div className="flex justify-between items-center p-4 bg-black/30">
+        <div className="flex justify-between items-center p-4 bg-black/50 backdrop-blur">
           <div className="flex items-center gap-4">
-            <Badge className="flex items-center gap-1">
+            <Badge className="flex items-center gap-1 bg-yellow-600 text-white border-yellow-500 px-3 py-1">
               <Trophy className="w-4 h-4" />
               {gameScore}
             </Badge>
-            <Badge variant="destructive" className="flex items-center gap-1">
+            <Badge className="flex items-center gap-1 bg-red-600 text-white border-red-500 px-3 py-1">
               <Heart className="w-4 h-4" />
               {lives}
             </Badge>
-            <Badge variant="secondary" className="flex items-center gap-1">
+            <Badge className="flex items-center gap-1 bg-blue-600 text-white border-blue-500 px-3 py-1">
               <Coins className="w-4 h-4" />
               {coinsEarned}
             </Badge>
@@ -612,32 +610,39 @@ function App() {
           {currentMessages.map(message => (
             <div
               key={message.id}
-              className={`absolute px-3 py-2 rounded-lg text-sm font-medium transition-all duration-100 transform -translate-x-1/2 ${
+              className={`absolute px-3 py-2 rounded-lg text-sm font-bold transition-all duration-100 transform -translate-x-1/2 ${
                 message.type === 'good' 
-                  ? 'bg-green-600 text-white border-2 border-green-400' 
-                  : 'bg-red-600 text-white border-2 border-red-400'
-              }`}
+                  ? 'bg-green-600 text-white border-2 border-green-400 shadow-green-400/50' 
+                  : 'bg-red-600 text-white border-2 border-red-400 shadow-red-400/50'
+              } shadow-lg`}
               style={{ 
                 left: `${message.x}%`, 
                 top: `${message.y}%`,
                 maxWidth: '200px'
               }}
             >
-              {message.text}
+              <div className="flex items-center gap-2">
+                {message.type === 'good' ? (
+                  <Star className="w-4 h-4 text-yellow-300" />
+                ) : (
+                  <Asterisk className="w-4 h-4 text-orange-300" />
+                )}
+                <span>{message.text}</span>
+              </div>
             </div>
           ))}
 
           {/* Explanation Modal */}
           {showExplanation && (
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-red-600 text-white p-4 rounded-lg max-w-xs text-center z-50">
-              <p className="font-medium">{explanationText}</p>
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-red-600 text-white p-4 rounded-lg max-w-xs text-center z-50 border-2 border-red-400">
+              <p className="font-bold">{explanationText}</p>
             </div>
           )}
         </div>
 
         {/* Mobile Instructions */}
-        <div className="md:hidden text-center p-2 bg-black/50">
-          <p className="text-sm">Toca la pantalla para mover al guardián</p>
+        <div className="md:hidden text-center p-2 bg-black/50 backdrop-blur">
+          <p className="text-sm font-medium text-white">Toca la pantalla para mover tu nave espacial</p>
         </div>
       </div>
     );
@@ -666,22 +671,22 @@ function App() {
     };
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-900 via-blue-900 to-purple-900 text-white p-4 flex items-center">
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 text-white p-4 flex items-center">
         <div className="container mx-auto max-w-md">
-          <Card className="bg-black/30">
+          <Card className="bg-gray-800/90 border-blue-500 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-2xl">🎉 ¡Misión Completada!</CardTitle>
+              <CardTitle className="text-center text-2xl text-blue-300">🎉 ¡Misión Completada!</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 text-center">
               <div className="space-y-3">
                 <div className="text-4xl font-bold text-yellow-400">{gameScore} puntos</div>
                 <div className="flex justify-center gap-4">
-                  <Badge className="flex items-center gap-1">
+                  <Badge className="flex items-center gap-1 bg-yellow-600 text-white border-yellow-500 px-3 py-1">
                     <Coins className="w-4 h-4" />
                     +{coinsEarned} monedas
                   </Badge>
                   {gameScore >= 10 && (
-                    <Badge variant="secondary" className="flex items-center gap-1">
+                    <Badge className="flex items-center gap-1 bg-green-600 text-white border-green-500 px-3 py-1">
                       <Zap className="w-4 h-4" />
                       ¡Nivel 2 desbloqueado!
                     </Badge>
@@ -689,15 +694,15 @@ function App() {
                 </div>
               </div>
 
-              <div className="bg-blue-600/20 p-4 rounded">
-                <h3 className="font-bold mb-2">💡 Recuerda:</h3>
-                <p className="text-sm">
+              <div className="bg-blue-600/20 p-4 rounded-lg border border-blue-400">
+                <h3 className="font-bold mb-2 text-blue-200">💡 Recuerda:</h3>
+                <p className="text-sm text-blue-100 font-medium">
                   "Antes de hacer clic en un enlace, revisa siempre que sea seguro. 
                   Los bancos y empresas reales nunca piden datos personales por correo."
                 </p>
               </div>
 
-              <Button onClick={handleContinue} className="w-full bg-green-600 hover:bg-green-700">
+              <Button onClick={handleContinue} className="w-full bg-green-600 hover:bg-green-700 text-white font-bold">
                 Continuar
               </Button>
             </CardContent>
@@ -712,35 +717,35 @@ function App() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-orange-900 via-red-900 to-pink-900 text-white p-4">
         <div className="container mx-auto max-w-2xl">
-          <Card className="bg-black/30">
+          <Card className="bg-gray-800/90 border-orange-500 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-2xl">💜 ¿Qué es el Ciberacoso?</CardTitle>
+              <CardTitle className="text-center text-2xl text-orange-300">💜 ¿Qué es el Ciberacoso?</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="text-lg">
-                <p className="mb-4">
-                  <strong>El ciberacoso</strong> es cuando alguien usa internet para insultar, molestar o amenazar a otra persona de forma repetida.
+                <p className="mb-4 text-gray-100 font-medium">
+                  <strong className="text-red-400">El ciberacoso</strong> es cuando alguien usa internet para insultar, molestar o amenazar a otra persona de forma repetida.
                 </p>
                 
                 <div className="grid md:grid-cols-2 gap-4 mb-6">
-                  <div className="bg-red-600/30 p-4 rounded">
-                    <h3 className="font-bold mb-2 text-red-300">❌ Ciberacoso</h3>
-                    <p className="text-sm">"Eres un perdedor y nadie te quiere"</p>
+                  <div className="bg-red-600/30 p-4 rounded-lg border border-red-500">
+                    <h3 className="font-bold mb-2 text-red-200">❌ Ciberacoso</h3>
+                    <p className="text-sm text-red-100">"Eres un perdedor y nadie te quiere"</p>
                   </div>
-                  <div className="bg-green-600/30 p-4 rounded">
-                    <h3 className="font-bold mb-2 text-green-300">✅ Mensaje Normal</h3>
-                    <p className="text-sm">"¡Qué bien lo hiciste! Te felicito"</p>
+                  <div className="bg-green-600/30 p-4 rounded-lg border border-green-500">
+                    <h3 className="font-bold mb-2 text-green-200">✅ Mensaje Normal</h3>
+                    <p className="text-sm text-green-100">"¡Qué bien lo hiciste! Te felicito"</p>
                   </div>
                 </div>
                 
-                <p className="text-pink-200">
+                <p className="text-pink-200 font-medium">
                   ¡Tu misión es identificar correctamente cuáles mensajes son ciberacoso!
                 </p>
               </div>
               
               <Button 
                 onClick={() => setGameState(GAME_STATES.CYBERBULLYING_TUTORIAL)}
-                className="w-full bg-pink-600 hover:bg-pink-700 text-lg py-3"
+                className="w-full bg-pink-600 hover:bg-pink-700 text-white text-lg py-3 font-bold"
               >
                 Comenzar Tutorial
               </Button>
@@ -755,40 +760,40 @@ function App() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-900 via-pink-900 to-red-900 text-white p-4">
         <div className="container mx-auto max-w-2xl">
-          <Card className="bg-black/30">
+          <Card className="bg-gray-800/90 border-purple-500 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-2xl">🎯 Tutorial</CardTitle>
+              <CardTitle className="text-center text-2xl text-purple-300">🎯 Tutorial</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
-                <p className="text-center text-lg">
-                  Aparecerán mensajes uno por uno. ¡Decide rápidamente!
+                <p className="text-center text-lg text-gray-100 font-medium">
+                  Aparecerán mensajes uno por uno. ¡Decide rápidamente! (8 preguntas total)
                 </p>
                 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-red-600/30 p-4 rounded text-center">
+                  <div className="bg-red-600/30 p-4 rounded-lg text-center border border-red-500">
                     <div className="text-3xl mb-2">👈</div>
-                    <h3 className="font-bold mb-1">ES Ciberacoso</h3>
-                    <p className="text-sm">Presiona ←<br/>o botón rojo</p>
+                    <h3 className="font-bold mb-1 text-red-200">ES Ciberacoso</h3>
+                    <p className="text-sm text-red-100 font-medium">Presiona ←<br/>o botón rojo</p>
                   </div>
-                  <div className="bg-green-600/30 p-4 rounded text-center">
+                  <div className="bg-green-600/30 p-4 rounded-lg text-center border border-green-500">
                     <div className="text-3xl mb-2">👉</div>
-                    <h3 className="font-bold mb-1">NO es Ciberacoso</h3>
-                    <p className="text-sm">Presiona →<br/>o botón verde</p>
+                    <h3 className="font-bold mb-1 text-green-200">NO es Ciberacoso</h3>
+                    <p className="text-sm text-green-100 font-medium">Presiona →<br/>o botón verde</p>
                   </div>
                 </div>
                 
-                <div className="bg-yellow-600/20 p-4 rounded">
-                  <h3 className="font-bold mb-2">⏰ Tienes tiempo limitado:</h3>
-                  <p>• Respuesta correcta: +1 punto y monedas</p>
-                  <p>• Respuesta incorrecta: -1 vida</p>
-                  <p>• Sin respuesta: -1 vida</p>
+                <div className="bg-yellow-600/20 p-4 rounded-lg border border-yellow-500">
+                  <h3 className="font-bold mb-2 text-yellow-200">⏰ Tienes tiempo limitado:</h3>
+                  <p className="text-yellow-100">• Respuesta correcta: +1 punto y monedas</p>
+                  <p className="text-yellow-100">• Respuesta incorrecta: -1 vida</p>
+                  <p className="text-yellow-100">• Sin respuesta: -1 vida</p>
                 </div>
               </div>
               
               <Button 
                 onClick={() => startCyberbullyingGame()}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-lg py-3"
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white text-lg py-3 font-bold"
               >
                 ¡Comenzar Juego!
               </Button>
@@ -884,7 +889,7 @@ function App() {
             setLives(l => l - 1);
             setMessageIndex(i => i + 1);
             
-            if (messageIndex >= 14) {
+            if (messageIndex >= 7) {
               setTimeout(() => setGameState(GAME_STATES.CYBERBULLYING_RESULTS), 1000);
             } else {
               setTimeout(showNextMessage, 1000);
@@ -910,49 +915,49 @@ function App() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-900 via-pink-900 to-red-900 text-white">
         {/* Game UI */}
-        <div className="flex justify-between items-center p-4 bg-black/30">
+        <div className="flex justify-between items-center p-4 bg-black/50 backdrop-blur">
           <div className="flex items-center gap-4">
-            <Badge className="flex items-center gap-1">
+            <Badge className="flex items-center gap-1 bg-yellow-600 text-white border-yellow-500 px-3 py-1">
               <Trophy className="w-4 h-4" />
               {gameScore}
             </Badge>
-            <Badge variant="destructive" className="flex items-center gap-1">
+            <Badge className="flex items-center gap-1 bg-red-600 text-white border-red-500 px-3 py-1">
               <Heart className="w-4 h-4" />
               {lives}
             </Badge>
-            <Badge variant="secondary" className="flex items-center gap-1">
+            <Badge className="flex items-center gap-1 bg-blue-600 text-white border-blue-500 px-3 py-1">
               <Coins className="w-4 h-4" />
               {coinsEarned}
             </Badge>
           </div>
           <div className="text-right">
-            <div className="text-sm">Pregunta {messageIndex + 1}/15</div>
+            <div className="text-sm font-medium text-white">Pregunta {messageIndex + 1}/8</div>
             <Progress value={(timeLeft / 5000) * 100} className="w-32" />
           </div>
         </div>
 
         {/* Message Display */}
         <div className="flex items-center justify-center min-h-[calc(100vh-200px)] p-4">
-          <Card className="w-full max-w-2xl bg-black/30">
+          <Card className="w-full max-w-2xl bg-gray-800/90 border-purple-500 shadow-2xl">
             <CardContent className="p-8 text-center">
-              <div className="text-2xl md:text-3xl font-bold mb-8 min-h-[120px] flex items-center justify-center bg-gray-800/50 rounded-lg p-6">
+              <div className="text-2xl md:text-3xl font-bold mb-8 min-h-[120px] flex items-center justify-center bg-gray-700/50 rounded-lg p-6 text-white">
                 "{currentMessage.text}"
               </div>
               
-              <div className="text-lg mb-6">
+              <div className="text-lg mb-6 text-gray-100 font-medium">
                 ¿Es esto ciberacoso?
               </div>
               
               <div className="grid grid-cols-2 gap-4">
                 <Button
                   onClick={() => handleAnswer(true)}
-                  className="h-16 text-lg bg-red-600 hover:bg-red-700"
+                  className="h-16 text-lg bg-red-600 hover:bg-red-700 text-white font-bold border-2 border-red-500"
                 >
                   👈 SÍ es ciberacoso
                 </Button>
                 <Button
                   onClick={() => handleAnswer(false)}
-                  className="h-16 text-lg bg-green-600 hover:bg-green-700"
+                  className="h-16 text-lg bg-green-600 hover:bg-green-700 text-white font-bold border-2 border-green-500"
                 >
                   👉 NO es ciberacoso
                 </Button>
@@ -964,15 +969,15 @@ function App() {
         {/* Explanation Modal */}
         {showExplanation && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-red-600 text-white p-6 rounded-lg max-w-md text-center">
-              <p className="font-medium">{explanationText}</p>
+            <div className="bg-red-600 text-white p-6 rounded-lg max-w-md text-center border-2 border-red-400">
+              <p className="font-bold">{explanationText}</p>
             </div>
           </div>
         )}
 
         {/* Controls hint */}
-        <div className="text-center p-4 bg-black/30">
-          <p className="text-sm">Usa las flechas ← → del teclado o toca los botones</p>
+        <div className="text-center p-4 bg-black/50 backdrop-blur">
+          <p className="text-sm font-medium text-white">Usa las flechas ← → del teclado o toca los botones</p>
         </div>
       </div>
     );
@@ -991,40 +996,147 @@ function App() {
 
         const updatedPlayer = await axios.get(`${API}/players/${player.id}`);
         setPlayer(updatedPlayer.data);
+        
+        // Check if they qualify for certificate
+        if (updatedPlayer.data.level1_score >= 10 && gameScore >= 5) {
+          setGameState(GAME_STATES.CERTIFICATE);
+        } else {
+          setGameState(GAME_STATES.LEVEL_SELECT);
+        }
       } catch (error) {
         console.error('Error saving results:', error);
+        setGameState(GAME_STATES.LEVEL_SELECT);
       }
-
-      setGameState(GAME_STATES.LEVEL_SELECT);
     };
 
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-900 via-pink-900 to-red-900 text-white p-4 flex items-center">
         <div className="container mx-auto max-w-md">
-          <Card className="bg-black/30">
+          <Card className="bg-gray-800/90 border-pink-500 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-2xl">💜 ¡Misión Completada!</CardTitle>
+              <CardTitle className="text-center text-2xl text-pink-300">💜 ¡Misión Completada!</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 text-center">
               <div className="space-y-3">
                 <div className="text-4xl font-bold text-yellow-400">{gameScore} puntos</div>
-                <Badge className="flex items-center gap-1 mx-auto w-fit">
+                <Badge className="flex items-center gap-1 mx-auto w-fit bg-yellow-600 text-white border-yellow-500 px-3 py-1">
                   <Coins className="w-4 h-4" />
                   +{coinsEarned} monedas
                 </Badge>
               </div>
 
-              <div className="bg-pink-600/20 p-4 rounded">
-                <h3 className="font-bold mb-2">💡 Recuerda:</h3>
-                <p className="text-sm">
+              <div className="bg-pink-600/20 p-4 rounded-lg border border-pink-400">
+                <h3 className="font-bold mb-2 text-pink-200">💡 Recuerda:</h3>
+                <p className="text-sm text-pink-100 font-medium">
                   "Si recibes un mensaje de acoso: guarda pruebas, no respondas con agresión, 
                   bloquea al usuario y denuncia el comportamiento."
                 </p>
               </div>
 
-              <Button onClick={handleContinue} className="w-full bg-pink-600 hover:bg-pink-700">
+              <Button onClick={handleContinue} className="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold">
                 Continuar
               </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  };
+
+  // Certificate Component
+  const CertificateScreen = () => {
+    const currentDate = new Date().toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-yellow-600 via-orange-500 to-red-500 text-white p-4 flex items-center">
+        <div className="container mx-auto max-w-4xl">
+          <Card className="bg-white text-gray-800 shadow-2xl border-8 border-yellow-600">
+            <CardContent className="p-8 md:p-12">
+              <div className="text-center space-y-6">
+                {/* Header */}
+                <div className="border-b-4 border-yellow-600 pb-6">
+                  <Trophy className="w-20 h-20 mx-auto text-yellow-600 mb-4" />
+                  <h1 className="text-4xl md:text-5xl font-bold text-yellow-700">
+                    CERTIFICADO DE LOGRO
+                  </h1>
+                  <p className="text-xl text-gray-700 font-medium">
+                    Guardianes de la CiberPaz
+                  </p>
+                </div>
+
+                {/* Body */}
+                <div className="space-y-6 py-8">
+                  <p className="text-lg text-gray-700">
+                    Por medio del presente certificado se hace constar que
+                  </p>
+                  
+                  <div className="bg-yellow-100 border-2 border-yellow-400 rounded-lg p-4">
+                    <h2 className="text-3xl md:text-4xl font-bold text-yellow-800">
+                      {player?.name}
+                    </h2>
+                  </div>
+                  
+                  <div className="space-y-4 text-gray-700">
+                    <p className="text-lg font-medium">
+                      Ha completado exitosamente el programa educativo de ciberseguridad
+                    </p>
+                    
+                    <div className="grid md:grid-cols-2 gap-4 my-6">
+                      <div className="bg-green-100 border-2 border-green-500 rounded-lg p-4">
+                        <div className="flex items-center gap-2 justify-center">
+                          <Rocket className="w-6 h-6 text-green-600" />
+                          <span className="font-bold text-green-800">Nivel 1: Defensor Espacial</span>
+                        </div>
+                        <p className="text-green-700 mt-2">Puntaje: {player?.level1_score} puntos</p>
+                      </div>
+                      <div className="bg-purple-100 border-2 border-purple-500 rounded-lg p-4">
+                        <div className="flex items-center gap-2 justify-center">
+                          <Heart className="w-6 h-6 text-purple-600" />
+                          <span className="font-bold text-purple-800">Nivel 2: Anti-Ciberacoso</span>
+                        </div>
+                        <p className="text-purple-700 mt-2">Puntaje: {player?.level2_score} puntos</p>
+                      </div>
+                    </div>
+                    
+                    <p className="text-lg font-medium">
+                      Demostrando competencia en la identificación de amenazas de phishing
+                      y reconocimiento de ciberacoso, contribuyendo a crear un internet más seguro.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="border-t-4 border-yellow-600 pt-6 space-y-4">
+                  <p className="text-gray-600">
+                    Fecha de emisión: {currentDate}
+                  </p>
+                  <div className="flex items-center justify-center gap-2 text-yellow-700">
+                    <Shield className="w-6 h-6" />
+                    <span className="font-bold text-lg">Guardián Certificado de la CiberPaz</span>
+                  </div>
+                  
+                  <div className="flex justify-center gap-4 mt-8">
+                    <Button
+                      onClick={() => setGameState(GAME_STATES.MAIN_MENU)}
+                      className="bg-yellow-600 hover:bg-yellow-700 text-white font-bold px-6 py-3"
+                    >
+                      Volver al Menú
+                    </Button>
+                    <Button
+                      onClick={() => window.print()}
+                      variant="outline"
+                      className="border-yellow-600 text-yellow-700 hover:bg-yellow-50 font-bold px-6 py-3"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      Imprimir
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -1071,13 +1183,12 @@ function App() {
           <div className="text-center mb-8">
             <Button 
               onClick={() => setGameState(GAME_STATES.MAIN_MENU)}
-              variant="outline" 
-              className="mb-4"
+              className="mb-4 bg-gray-600 text-white hover:bg-gray-700 font-medium"
             >
               ← Volver
             </Button>
-            <h1 className="text-3xl font-bold mb-2">Tienda de Skins</h1>
-            <Badge className="text-lg px-4 py-2">
+            <h1 className="text-3xl font-bold mb-2 text-white">Tienda de Skins</h1>
+            <Badge className="text-lg px-4 py-2 bg-yellow-600 text-white border-yellow-500">
               <Coins className="w-5 h-5 mr-2" />
               {player?.coins || 0} monedas
             </Badge>
@@ -1091,25 +1202,24 @@ function App() {
               const isSelected = player?.current_skin === skin.id;
               
               return (
-                <Card key={skin.id} className={`${isSelected ? 'ring-2 ring-yellow-400' : ''}`}>
+                <Card key={skin.id} className={`bg-gray-800 border-2 ${isSelected ? 'border-yellow-400 shadow-yellow-400/30' : 'border-gray-600'} shadow-lg`}>
                   <CardContent className="p-6 text-center">
                     <div className="mb-4">
                       <SkinIcon 
                         className="w-16 h-16 mx-auto mb-2" 
                         style={{ color: skinColor }}
                       />
-                      <h3 className="font-bold">{skin.name}</h3>
-                      <p className="text-sm text-gray-400">{skin.description}</p>
+                      <h3 className="font-bold text-white">{skin.name}</h3>
+                      <p className="text-sm text-gray-300">{skin.description}</p>
                     </div>
                     
                     {isOwned ? (
                       isSelected ? (
-                        <Badge className="w-full justify-center">Equipado</Badge>
+                        <Badge className="w-full justify-center bg-yellow-600 text-white font-bold">Equipado</Badge>
                       ) : (
                         <Button 
                           onClick={() => selectSkin(skin.id)}
-                          variant="outline"
-                          className="w-full"
+                          className="w-full bg-blue-600 text-white hover:bg-blue-700 font-bold"
                         >
                           Equipar
                         </Button>
@@ -1118,7 +1228,7 @@ function App() {
                       <Button
                         onClick={() => buySkin(skin.id)}
                         disabled={player?.coins < skin.price}
-                        className="w-full"
+                        className="w-full bg-green-600 text-white hover:bg-green-700 disabled:bg-gray-600 disabled:text-gray-400 font-bold"
                       >
                         <Coins className="w-4 h-4 mr-2" />
                         {skin.price} monedas
@@ -1141,36 +1251,35 @@ function App() {
         <div className="container mx-auto max-w-2xl">
           <Button 
             onClick={() => setGameState(GAME_STATES.MAIN_MENU)}
-            variant="outline" 
-            className="mb-8"
+            className="mb-8 bg-gray-600 text-white hover:bg-gray-700 font-medium"
           >
             ← Volver
           </Button>
           
-          <Card className="bg-black/30">
+          <Card className="bg-gray-800/90 border-blue-500 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-2xl">🏆 Créditos</CardTitle>
+              <CardTitle className="text-center text-2xl text-blue-300">🏆 Créditos</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="text-center">
-                <h2 className="text-3xl font-bold mb-4">Guardianes de la CiberPaz</h2>
-                <p className="text-lg text-blue-300">
+                <h2 className="text-3xl font-bold mb-4 text-white">Guardianes de la CiberPaz</h2>
+                <p className="text-lg text-blue-200 font-medium">
                   Un juego educativo sobre ciberseguridad
                 </p>
               </div>
               
               <div className="space-y-4">
                 <div>
-                  <h3 className="font-bold text-lg mb-2">🎯 Objetivo</h3>
-                  <p className="text-sm">
+                  <h3 className="font-bold text-lg mb-2 text-blue-200">🎯 Objetivo</h3>
+                  <p className="text-sm text-gray-100">
                     Enseñar conceptos básicos de ciberseguridad de forma divertida 
                     y accesible para personas de todas las edades.
                   </p>
                 </div>
                 
                 <div>
-                  <h3 className="font-bold text-lg mb-2">📚 Temas Cubiertos</h3>
-                  <ul className="text-sm space-y-1">
+                  <h3 className="font-bold text-lg mb-2 text-blue-200">📚 Temas Cubiertos</h3>
+                  <ul className="text-sm space-y-1 text-gray-100">
                     <li>• Identificación de mensajes de phishing</li>
                     <li>• Reconocimiento del ciberacoso</li>
                     <li>• Buenas prácticas de seguridad digital</li>
@@ -1178,15 +1287,15 @@ function App() {
                 </div>
                 
                 <div>
-                  <h3 className="font-bold text-lg mb-2">🌟 Impacto Social</h3>
-                  <p className="text-sm">
+                  <h3 className="font-bold text-lg mb-2 text-blue-200">🌟 Impacto Social</h3>
+                  <p className="text-sm text-gray-100">
                     Cada persona que juega contribuye a crear un internet más seguro 
                     y respetuoso para todos.
                   </p>
                 </div>
                 
                 <div className="text-center pt-4">
-                  <Badge variant="outline" className="text-lg px-4 py-2">
+                  <Badge className="text-lg px-4 py-2 bg-blue-600 text-white border-blue-400">
                     <Users className="w-5 h-5 mr-2" />
                     {gameStats.total_players} guardianes entrenados
                   </Badge>
@@ -1224,6 +1333,8 @@ function App() {
         return <CyberbullyingGame />;
       case GAME_STATES.CYBERBULLYING_RESULTS:
         return <CyberbullyingResults />;
+      case GAME_STATES.CERTIFICATE:
+        return <CertificateScreen />;
       case GAME_STATES.STORE:
         return <StoreComponent />;
       case GAME_STATES.CREDITS:
