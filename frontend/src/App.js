@@ -848,7 +848,7 @@ function App() {
       
       setMessageIndex(i => i + 1);
       
-      if (messageIndex >= 14) { // 15 messages total
+      if (messageIndex >= 7) { // 8 messages total (0-7)
         setTimeout(() => setGameState(GAME_STATES.CYBERBULLYING_RESULTS), 1000);
       } else {
         setTimeout(showNextMessage, 1000);
