@@ -33,7 +33,9 @@ class Player(BaseModel):
     coins: int = 0
     level1_score: int = 0
     level2_score: int = 0
+    level3_score: int = 0
     level2_unlocked: bool = False
+    level3_unlocked: bool = False
     skins_owned: List[str] = Field(default_factory=lambda: ["default"])
     current_skin: str = "default"
     created_at: datetime = Field(default_factory=datetime.utcnow)
@@ -45,7 +47,9 @@ class PlayerUpdate(BaseModel):
     coins: Optional[int] = None
     level1_score: Optional[int] = None
     level2_score: Optional[int] = None
+    level3_score: Optional[int] = None
     level2_unlocked: Optional[bool] = None
+    level3_unlocked: Optional[bool] = None
     skins_owned: Optional[List[str]] = None
     current_skin: Optional[str] = None
 
@@ -92,6 +96,27 @@ CYBERBULLYING_MESSAGES = {
         {"text": "Te apoyo siempre", "explanation": "Mensaje de apoyo"},
         {"text": "Eres un gran amigo", "explanation": "Comentario positivo"},
         {"text": "Me encanta tu trabajo", "explanation": "Elogio genuino"}
+    ]
+}
+
+FAKE_NEWS_MESSAGES = {
+    "fake": [
+        {"text": "Beber cloro cura enfermedades", "explanation": "Información médica falsa y peligrosa"},
+        {"text": "El fin del mundo será mañana", "explanation": "Noticia alarmista sin fundamento"},
+        {"text": "Regalan celulares por llenar encuesta", "explanation": "Estafa común en redes sociales"},
+        {"text": "Nueva ley prohíbe usar internet de noche", "explanation": "Información gubernamental falsa"},
+        {"text": "Artista famoso murió (pero está vivo)", "explanation": "Rumor falso sobre celebridades"},
+        {"text": "Vacunas causan autismo", "explanation": "Mito médico desmentido científicamente"},
+        {"text": "Agua con limón cura el cáncer", "explanation": "Cura milagrosa sin evidencia científica"}
+    ],
+    "real": [
+        {"text": "Se inaugura nuevo parque en la ciudad", "explanation": "Noticia local verificable"},
+        {"text": "Vacunarse ayuda a prevenir enfermedades", "explanation": "Información médica respaldada por ciencia"},
+        {"text": "Campaña de reforestación en Pasto", "explanation": "Iniciativa ambiental real"},
+        {"text": "Festival cultural este fin de semana", "explanation": "Evento público verificable"},
+        {"text": "Nueva tecnología mejora la educación", "explanation": "Avance tecnológico documentado"},
+        {"text": "Biblioteca ofrece cursos gratuitos", "explanation": "Servicio público real"},
+        {"text": "Investigadores desarrollan nueva medicina", "explanation": "Noticia científica con fuentes"}
     ]
 }
 
@@ -167,6 +192,14 @@ async def complete_level(result: LevelResult):
     elif result.level == 2:
         update_data["level2_score"] = max(player.get("level2_score", 0), result.score)
         update_data["coins"] = player.get("coins", 0) + result.coins_earned
+        
+        # Unlock level 3 if score >= 5
+        if result.score >= 5:
+            update_data["level3_unlocked"] = True
+    
+    elif result.level == 3:
+        update_data["level3_score"] = max(player.get("level3_score", 0), result.score)
+        update_data["coins"] = player.get("coins", 0) + result.coins_earned
     
     await db.players.update_one({"id": result.player_id}, {"$set": update_data})
     await db.game_stats.update_one({}, {"$inc": {"total_games_played": 1}}, upsert=True)
@@ -181,6 +214,10 @@ async def get_phishing_messages():
 @api_router.get("/cyberbullying-messages")
 async def get_cyberbullying_messages():
     return CYBERBULLYING_MESSAGES
+
+@api_router.get("/fake-news-messages")
+async def get_fake_news_messages():
+    return FAKE_NEWS_MESSAGES
 
 # Store Management
 @api_router.get("/store/skins")

@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card';
 import { Badge } from './components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './components/ui/dialog';
 import { Progress } from './components/ui/progress';
-import { Coins, Heart, Shield, Zap, Crown, Flame, Rainbow, Code, Trophy, Users, Play, ShoppingCart, Info, Rocket, Asterisk, Star, Download } from 'lucide-react';
+import { Coins, Heart, Shield, Zap, Crown, Flame, Rainbow, Code, Trophy, Users, Play, ShoppingCart, Info, Rocket, Asterisk, Star, Download, Newspaper, AlertTriangle, CheckCircle, ArrowRight } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -25,6 +25,10 @@ const GAME_STATES = {
   CYBERBULLYING_TUTORIAL: 'cyberbullying_tutorial',
   CYBERBULLYING_GAME: 'cyberbullying_game',
   CYBERBULLYING_RESULTS: 'cyberbullying_results',
+  FAKENEWS_INTRO: 'fakenews_intro',
+  FAKENEWS_TUTORIAL: 'fakenews_tutorial',
+  FAKENEWS_GAME: 'fakenews_game',
+  FAKENEWS_RESULTS: 'fakenews_results',
   CERTIFICATE: 'certificate',
   STORE: 'store',
   CREDITS: 'credits'
@@ -49,6 +53,7 @@ function App() {
   // Game content
   const [phishingMessages, setPhishingMessages] = useState({ good: [], bad: [] });
   const [cyberbullyingMessages, setCyberbullyingMessages] = useState({ normal: [], bullying: [] });
+  const [fakeNewsMessages, setFakeNewsMessages] = useState({ real: [], fake: [] });
 
   // Game mechanics state
   const [gameScore, setGameScore] = useState(0);
@@ -60,6 +65,13 @@ function App() {
   const [messageIndex, setMessageIndex] = useState(0);
   const [showExplanation, setShowExplanation] = useState(false);
   const [explanationText, setExplanationText] = useState('');
+
+  // Fake News Runner state
+  const [runnerPosition, setRunnerPosition] = useState({ x: 10, y: 70 });
+  const [isJumping, setIsJumping] = useState(false);
+  const [obstacles, setObstacles] = useState([]);
+  const [runnerSpeed, setRunnerSpeed] = useState(2);
+  const [distance, setDistance] = useState(0);
 
   // Store state
   const [storeSkins, setStoreSkins] = useState([]);
@@ -86,14 +98,16 @@ function App() {
 
   const loadGameContent = async () => {
     try {
-      const [phishingRes, cyberbullyingRes, storeRes] = await Promise.all([
+      const [phishingRes, cyberbullyingRes, fakeNewsRes, storeRes] = await Promise.all([
         axios.get(`${API}/phishing-messages`),
         axios.get(`${API}/cyberbullying-messages`),
+        axios.get(`${API}/fake-news-messages`),
         axios.get(`${API}/store/skins`)
       ]);
       
       setPhishingMessages(phishingRes.data);
       setCyberbullyingMessages(cyberbullyingRes.data);
+      setFakeNewsMessages(fakeNewsRes.data);
       setStoreSkins(storeRes.data.skins);
     } catch (error) {
       console.error('Error loading game content:', error);
@@ -156,8 +170,8 @@ function App() {
   const MainMenu = () => {
     const SkinIcon = SKIN_CONFIGS[player?.current_skin || 'default']?.icon || Rocket;
     
-    // Check if player qualifies for certificate
-    const qualifiesForCertificate = player?.level1_score >= 10 && player?.level2_score >= 5;
+    // Check if player qualifies for certificate (now requires all 3 levels)
+    const qualifiesForCertificate = player?.level1_score >= 10 && player?.level2_score >= 5 && player?.level3_score >= 50;
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 text-white">
@@ -239,7 +253,7 @@ function App() {
   const LevelSelect = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-900 via-indigo-900 to-purple-900 text-white p-4">
-        <div className="container mx-auto max-w-4xl">
+        <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-8">
             <Button 
               onClick={() => setGameState(GAME_STATES.MAIN_MENU)}
@@ -250,7 +264,7 @@ function App() {
             <h1 className="text-3xl font-bold text-white">Selecciona tu Misión</h1>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Level 1 - Phishing */}
             <Card className="bg-gray-800 border-green-500 shadow-lg">
               <CardHeader>
@@ -311,13 +325,49 @@ function App() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Level 3 - Fake News */}
+            <Card className={`${player?.level3_unlocked ? 'bg-gray-800 border-yellow-500' : 'bg-gray-700 border-gray-500'} shadow-lg`}>
+              <CardHeader>
+                <CardTitle className={`flex items-center gap-2 ${player?.level3_unlocked ? 'text-yellow-300' : 'text-gray-400'}`}>
+                  <Newspaper className="w-6 h-6" />
+                  Nivel 3: Detector de Noticias Falsas
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className={player?.level3_unlocked ? 'text-yellow-100 font-medium' : 'text-gray-400'}>
+                  Corre y esquiva las noticias falsas mientras recolectas información confiable.
+                </p>
+                <div className={`text-sm ${player?.level3_unlocked ? 'text-yellow-200' : 'text-gray-500'}`}>
+                  <div className="font-medium">Mejor puntaje: {player?.level3_score || 0}</div>
+                  <div>Mecánica: Endless runner</div>
+                </div>
+                {player?.level3_unlocked ? (
+                  <Button 
+                    onClick={() => setGameState(GAME_STATES.FAKENEWS_INTRO)}
+                    className="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold"
+                  >
+                    Comenzar Misión
+                  </Button>
+                ) : (
+                  <div className="text-center">
+                    <p className="text-gray-300 text-sm mb-2 font-medium">
+                      Desbloquea con 5+ puntos en Nivel 2
+                    </p>
+                    <Button disabled className="w-full bg-gray-600 text-gray-400">
+                      Bloqueado
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>
     );
   };
 
-  // Phishing Game Components
+  // Phishing Game Components (existing code - space theme)
   const PhishingIntro = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 text-white p-4">
@@ -712,7 +762,7 @@ function App() {
     );
   };
 
-  // Cyberbullying Components
+  // Cyberbullying Components (existing code - keeping same)
   const CyberbullyingIntro = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-orange-900 via-red-900 to-pink-900 text-white p-4">
@@ -996,17 +1046,11 @@ function App() {
 
         const updatedPlayer = await axios.get(`${API}/players/${player.id}`);
         setPlayer(updatedPlayer.data);
-        
-        // Check if they qualify for certificate
-        if (updatedPlayer.data.level1_score >= 10 && gameScore >= 5) {
-          setGameState(GAME_STATES.CERTIFICATE);
-        } else {
-          setGameState(GAME_STATES.LEVEL_SELECT);
-        }
       } catch (error) {
         console.error('Error saving results:', error);
-        setGameState(GAME_STATES.LEVEL_SELECT);
       }
+
+      setGameState(GAME_STATES.LEVEL_SELECT);
     };
 
     return (
@@ -1019,10 +1063,18 @@ function App() {
             <CardContent className="space-y-6 text-center">
               <div className="space-y-3">
                 <div className="text-4xl font-bold text-yellow-400">{gameScore} puntos</div>
-                <Badge className="flex items-center gap-1 mx-auto w-fit bg-yellow-600 text-white border-yellow-500 px-3 py-1">
-                  <Coins className="w-4 h-4" />
-                  +{coinsEarned} monedas
-                </Badge>
+                <div className="flex justify-center gap-4">
+                  <Badge className="flex items-center gap-1 bg-yellow-600 text-white border-yellow-500 px-3 py-1">
+                    <Coins className="w-4 h-4" />
+                    +{coinsEarned} monedas
+                  </Badge>
+                  {gameScore >= 5 && (
+                    <Badge className="flex items-center gap-1 bg-green-600 text-white border-green-500 px-3 py-1">
+                      <Zap className="w-4 h-4" />
+                      ¡Nivel 3 desbloqueado!
+                    </Badge>
+                  )}
+                </div>
               </div>
 
               <div className="bg-pink-600/20 p-4 rounded-lg border border-pink-400">
@@ -1043,7 +1095,422 @@ function App() {
     );
   };
 
-  // Certificate Component
+  // Fake News Components - NEW LEVEL 3
+  const FakeNewsIntro = () => {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-yellow-900 via-orange-900 to-red-900 text-white p-4">
+        <div className="container mx-auto max-w-2xl">
+          <Card className="bg-gray-800/90 border-yellow-500 shadow-2xl">
+            <CardHeader>
+              <CardTitle className="text-center text-2xl text-yellow-300">📰 ¿Qué son las Fake News?</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="text-lg">
+                <p className="mb-4 text-gray-100 font-medium">
+                  Las <strong className="text-red-400">Fake News</strong> son noticias falsas que se comparten en internet para engañar o manipular. Antes de compartir, revisa la fuente.
+                </p>
+                
+                <div className="grid md:grid-cols-2 gap-4 mb-6">
+                  <div className="bg-red-600/30 p-4 rounded-lg border border-red-500">
+                    <h3 className="font-bold mb-2 text-red-200">❌ Noticia Falsa</h3>
+                    <p className="text-sm text-red-100">"Beber cloro cura enfermedades"</p>
+                    <p className="text-xs text-red-200 mt-1">¡Sin fuente confiable!</p>
+                  </div>
+                  <div className="bg-green-600/30 p-4 rounded-lg border border-green-500">
+                    <h3 className="font-bold mb-2 text-green-200">✅ Noticia Confiable</h3>
+                    <p className="text-sm text-green-100">"Se inaugura nuevo parque en la ciudad"</p>
+                    <p className="text-xs text-green-200 mt-1">Con fuente verificada</p>
+                  </div>
+                </div>
+                
+                <p className="text-yellow-200 font-medium">
+                  ¡Tu misión es correr y saltar sobre las noticias falsas mientras dejas pasar las confiables!
+                </p>
+              </div>
+              
+              <Button 
+                onClick={() => setGameState(GAME_STATES.FAKENEWS_TUTORIAL)}
+                className="w-full bg-yellow-600 hover:bg-yellow-700 text-white text-lg py-3 font-bold"
+              >
+                Comenzar Tutorial
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  };
+
+  const FakeNewsTutorial = () => {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-900 via-yellow-900 to-red-900 text-white p-4">
+        <div className="container mx-auto max-w-2xl">
+          <Card className="bg-gray-800/90 border-orange-500 shadow-2xl">
+            <CardHeader>
+              <CardTitle className="text-center text-2xl text-orange-300">🏃 Tutorial del Corredor</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <div className="text-center">
+                  <div className="mb-4">
+                    <ArrowRight className="w-16 h-16 mx-auto text-orange-400" />
+                    <p className="mt-2 text-orange-200 font-medium">¡Corres automáticamente hacia adelante!</p>
+                  </div>
+                </div>
+                
+                <div className="bg-orange-600/20 p-4 rounded-lg border border-orange-400">
+                  <h3 className="font-bold mb-2 text-orange-200">🎮 Controles:</h3>
+                  <p className="text-orange-100">• <strong>Espacio</strong> o <strong>Toque</strong> para saltar</p>
+                  <p className="text-orange-100">• ¡Solo necesitas un botón!</p>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-red-600/30 p-3 rounded-lg text-center border border-red-500">
+                    <div className="text-xl mb-1">🚫</div>
+                    <p className="text-sm text-red-100 font-medium">NOTICIAS FALSAS<br/>¡SALTA para esquivarlas!</p>
+                  </div>
+                  <div className="bg-green-600/30 p-3 rounded-lg text-center border border-green-500">
+                    <div className="text-xl mb-1">✅</div>
+                    <p className="text-sm text-green-100 font-medium">NOTICIAS REALES<br/>Déjalas pasar</p>
+                  </div>
+                </div>
+                
+                <div className="bg-yellow-600/20 p-4 rounded-lg border border-yellow-500">
+                  <h3 className="font-bold mb-2 text-yellow-200">🎯 Objetivo:</h3>
+                  <p className="text-yellow-100">• Salta sobre noticias falsas para "aplastarlas"</p>
+                  <p className="text-yellow-100">• Deja pasar las noticias confiables</p>
+                  <p className="text-yellow-100">• ¡Llega lo más lejos posible!</p>
+                </div>
+              </div>
+              
+              <Button 
+                onClick={() => startFakeNewsGame()}
+                className="w-full bg-red-600 hover:bg-red-700 text-white text-lg py-3 font-bold"
+              >
+                ¡Comenzar a Correr!
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  };
+
+  // Start Fake News Game
+  const startFakeNewsGame = () => {
+    setGameScore(0);
+    setLives(3);
+    setCoinsEarned(0);
+    setDistance(0);
+    setRunnerPosition({ x: 10, y: 70 });
+    setObstacles([]);
+    setRunnerSpeed(2);
+    setIsJumping(false);
+    setGameState(GAME_STATES.FAKENEWS_GAME);
+    startRunnerGame();
+  };
+
+  const startRunnerGame = () => {
+    const spawnObstacle = () => {
+      const isFake = Math.random() > 0.5;
+      const messageType = isFake ? 'fake' : 'real';
+      const messages = fakeNewsMessages[messageType];
+      
+      if (messages.length === 0) return;
+      
+      const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+      
+      const newObstacle = {
+        id: Date.now() + Math.random(),
+        text: randomMessage.text,
+        explanation: randomMessage.explanation,
+        type: messageType,
+        x: 100, // Start at right edge
+        y: 70, // Ground level
+        width: 15,
+        height: 8
+      };
+      
+      setObstacles(prev => [...prev, newObstacle]);
+    };
+
+    // Spawn obstacles every 2-4 seconds
+    const spawnInterval = setInterval(() => {
+      spawnObstacle();
+    }, 2000 + Math.random() * 2000);
+
+    // Game runs for 60 seconds
+    setTimeout(() => {
+      clearInterval(spawnInterval);
+      setTimeout(() => {
+        setGameState(GAME_STATES.FAKENEWS_RESULTS);
+      }, 3000);
+    }, 60000);
+  };
+
+  // Fake News Game Component
+  const FakeNewsGame = () => {
+    const SkinIcon = SKIN_CONFIGS[player?.current_skin || 'default']?.icon || ArrowRight;
+
+    // Handle jump
+    const handleJump = useCallback(() => {
+      if (isJumping) return;
+      
+      setIsJumping(true);
+      setRunnerPosition(prev => ({ ...prev, y: 50 }));
+      
+      setTimeout(() => {
+        setRunnerPosition(prev => ({ ...prev, y: 70 }));
+        setTimeout(() => {
+          setIsJumping(false);
+        }, 200);
+      }, 400);
+    }, [isJumping]);
+
+    // Handle keyboard and touch controls
+    useEffect(() => {
+      const handleKeyPress = (e) => {
+        if (gameState !== GAME_STATES.FAKENEWS_GAME) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          handleJump();
+        }
+      };
+
+      const handleTouch = (e) => {
+        if (gameState !== GAME_STATES.FAKENEWS_GAME) return;
+        e.preventDefault();
+        handleJump();
+      };
+
+      window.addEventListener('keydown', handleKeyPress);
+      window.addEventListener('touchstart', handleTouch);
+      window.addEventListener('click', handleTouch);
+      
+      return () => {
+        window.removeEventListener('keydown', handleKeyPress);
+        window.removeEventListener('touchstart', handleTouch);
+        window.removeEventListener('click', handleTouch);
+      };
+    }, [gameState, handleJump]);
+
+    // Update game state
+    useEffect(() => {
+      if (gameState !== GAME_STATES.FAKENEWS_GAME) return;
+
+      const gameLoop = setInterval(() => {
+        // Update distance
+        setDistance(d => d + runnerSpeed);
+        
+        // Increase speed gradually
+        setRunnerSpeed(speed => Math.min(speed + 0.01, 5));
+        
+        // Update obstacles
+        setObstacles(prev => {
+          return prev.map(obstacle => {
+            const newX = obstacle.x - runnerSpeed * 2;
+            
+            // Check collision
+            if (newX <= 20 && newX >= 5 && 
+                Math.abs(obstacle.y - runnerPosition.y) < 15) {
+              
+              if (obstacle.type === 'fake') {
+                // Should jump over fake news
+                if (isJumping || runnerPosition.y < 65) {
+                  // Successfully jumped over fake news
+                  setGameScore(s => s + 10);
+                  setCoinsEarned(c => c + 5);
+                } else {
+                  // Hit fake news
+                  setLives(l => l - 1);
+                  setExplanationText(`¡Debiste saltar! ${obstacle.explanation}`);
+                  setShowExplanation(true);
+                  setTimeout(() => setShowExplanation(false), 2000);
+                }
+              } else {
+                // Should not jump over real news
+                if (!isJumping && runnerPosition.y >= 65) {
+                  // Successfully let real news pass
+                  setGameScore(s => s + 5);
+                  setCoinsEarned(c => c + 2);
+                } else {
+                  // Unnecessarily jumped over real news
+                  setLives(l => l - 1);
+                  setExplanationText(`¡No debiste saltar! ${obstacle.explanation}`);
+                  setShowExplanation(true);
+                  setTimeout(() => setShowExplanation(false), 2000);
+                }
+              }
+              return null; // Remove obstacle after collision
+            }
+            
+            // Remove obstacles that went off screen
+            if (newX < -20) return null;
+            
+            return { ...obstacle, x: newX };
+          }).filter(Boolean);
+        });
+      }, 50);
+
+      return () => clearInterval(gameLoop);
+    }, [gameState, runnerPosition, isJumping, runnerSpeed]);
+
+    // End game if no lives left
+    useEffect(() => {
+      if (lives <= 0) {
+        setGameState(GAME_STATES.FAKENEWS_RESULTS);
+      }
+    }, [lives]);
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-100 via-yellow-200 to-red-200 text-gray-800 runner-background">
+        {/* Game UI */}
+        <div className="flex justify-between items-center p-4 bg-black/30 backdrop-blur">
+          <div className="flex items-center gap-4">
+            <Badge className="flex items-center gap-1 bg-yellow-600 text-white border-yellow-500 px-3 py-1">
+              <Trophy className="w-4 h-4" />
+              {gameScore}
+            </Badge>
+            <Badge className="flex items-center gap-1 bg-red-600 text-white border-red-500 px-3 py-1">
+              <Heart className="w-4 h-4" />
+              {lives}
+            </Badge>
+            <Badge className="flex items-center gap-1 bg-blue-600 text-white border-blue-500 px-3 py-1">
+              <Coins className="w-4 h-4" />
+              {coinsEarned}
+            </Badge>
+          </div>
+          <div className="text-white font-bold">
+            Distancia: {Math.floor(distance)}m
+          </div>
+        </div>
+
+        {/* Game Area */}
+        <div className="relative h-[calc(100vh-80px)] overflow-hidden">
+          {/* Ground */}
+          <div className="absolute bottom-0 w-full h-32 bg-green-400/30"></div>
+          
+          {/* Player */}
+          <div 
+            className={`absolute transition-all duration-200 transform -translate-x-1/2 -translate-y-1/2 ${isJumping ? 'animate-bounce' : ''}`}
+            style={{ 
+              left: `${runnerPosition.x}%`, 
+              top: `${runnerPosition.y}%`
+            }}
+          >
+            <SkinIcon className="w-12 h-12 text-blue-600" />
+          </div>
+
+          {/* Obstacles */}
+          {obstacles.map(obstacle => (
+            <div
+              key={obstacle.id}
+              className={`absolute px-3 py-2 rounded-lg text-xs font-bold transform -translate-x-1/2 -translate-y-1/2 ${
+                obstacle.type === 'fake' 
+                  ? 'bg-red-600 text-white border-2 border-red-400' 
+                  : 'bg-green-600 text-white border-2 border-green-400'
+              } shadow-lg`}
+              style={{ 
+                left: `${obstacle.x}%`, 
+                top: `${obstacle.y}%`,
+                width: `${obstacle.width}%`,
+                height: `${obstacle.height}%`,
+                maxWidth: '200px'
+              }}
+            >
+              <div className="flex items-center gap-1">
+                {obstacle.type === 'fake' ? (
+                  <AlertTriangle className="w-3 h-3" />
+                ) : (
+                  <CheckCircle className="w-3 h-3" />
+                )}
+                <span className="text-xs">{obstacle.text}</span>
+              </div>
+            </div>
+          ))}
+
+          {/* Explanation Modal */}
+          {showExplanation && (
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-orange-600 text-white p-4 rounded-lg max-w-xs text-center z-50 border-2 border-orange-400">
+              <p className="font-bold text-sm">{explanationText}</p>
+            </div>
+          )}
+        </div>
+
+        {/* Instructions */}
+        <div className="text-center p-4 bg-black/30 backdrop-blur">
+          <p className="text-sm font-medium text-white">
+            <strong>ESPACIO</strong> o <strong>TOCA</strong> para saltar • 
+            <span className="text-red-300"> Salta sobre noticias FALSAS</span> • 
+            <span className="text-green-300"> Deja pasar noticias REALES</span>
+          </p>
+        </div>
+      </div>
+    );
+  };
+
+  // Fake News Results
+  const FakeNewsResults = () => {
+    const handleContinue = async () => {
+      try {
+        await axios.post(`${API}/level-complete`, {
+          player_id: player.id,
+          level: 3,
+          score: gameScore,
+          coins_earned: coinsEarned
+        });
+
+        const updatedPlayer = await axios.get(`${API}/players/${player.id}`);
+        setPlayer(updatedPlayer.data);
+        
+        // Check if they qualify for certificate (all 3 levels completed)
+        if (updatedPlayer.data.level1_score >= 10 && updatedPlayer.data.level2_score >= 5 && gameScore >= 50) {
+          setGameState(GAME_STATES.CERTIFICATE);
+        } else {
+          setGameState(GAME_STATES.LEVEL_SELECT);
+        }
+      } catch (error) {
+        console.error('Error saving results:', error);
+        setGameState(GAME_STATES.LEVEL_SELECT);
+      }
+    };
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-yellow-900 via-orange-900 to-red-900 text-white p-4 flex items-center">
+        <div className="container mx-auto max-w-md">
+          <Card className="bg-gray-800/90 border-yellow-500 shadow-2xl">
+            <CardHeader>
+              <CardTitle className="text-center text-2xl text-yellow-300">📰 ¡Misión Completada!</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6 text-center">
+              <div className="space-y-3">
+                <div className="text-4xl font-bold text-yellow-400">{gameScore} puntos</div>
+                <div className="text-2xl text-orange-300">Distancia: {Math.floor(distance)}m</div>
+                <Badge className="flex items-center gap-1 mx-auto w-fit bg-yellow-600 text-white border-yellow-500 px-3 py-1">
+                  <Coins className="w-4 h-4" />
+                  +{coinsEarned} monedas
+                </Badge>
+              </div>
+
+              <div className="bg-yellow-600/20 p-4 rounded-lg border border-yellow-400">
+                <h3 className="font-bold mb-2 text-yellow-200">💡 Recuerda:</h3>
+                <p className="text-sm text-yellow-100 font-medium">
+                  "Antes de compartir una noticia, revisa la fuente. No todo lo que ves en internet es verdad. 
+                  Busca fuentes confiables y verifica la información."
+                </p>
+              </div>
+
+              <Button onClick={handleContinue} className="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold">
+                Continuar
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  };
+
+  // Certificate Component (updated for 3 levels)
   const CertificateScreen = () => {
     const currentDate = new Date().toLocaleDateString('es-ES', {
       year: 'numeric',
@@ -1082,10 +1549,10 @@ function App() {
                   
                   <div className="space-y-4 text-gray-700">
                     <p className="text-lg font-medium">
-                      Ha completado exitosamente el programa educativo de ciberseguridad
+                      Ha completado exitosamente el programa educativo completo de ciberseguridad
                     </p>
                     
-                    <div className="grid md:grid-cols-2 gap-4 my-6">
+                    <div className="grid md:grid-cols-3 gap-4 my-6">
                       <div className="bg-green-100 border-2 border-green-500 rounded-lg p-4">
                         <div className="flex items-center gap-2 justify-center">
                           <Rocket className="w-6 h-6 text-green-600" />
@@ -1100,11 +1567,19 @@ function App() {
                         </div>
                         <p className="text-purple-700 mt-2">Puntaje: {player?.level2_score} puntos</p>
                       </div>
+                      <div className="bg-yellow-100 border-2 border-yellow-500 rounded-lg p-4">
+                        <div className="flex items-center gap-2 justify-center">
+                          <Newspaper className="w-6 h-6 text-yellow-600" />
+                          <span className="font-bold text-yellow-800">Nivel 3: Detector de Fake News</span>
+                        </div>
+                        <p className="text-yellow-700 mt-2">Puntaje: {player?.level3_score} puntos</p>
+                      </div>
                     </div>
                     
                     <p className="text-lg font-medium">
-                      Demostrando competencia en la identificación de amenazas de phishing
-                      y reconocimiento de ciberacoso, contribuyendo a crear un internet más seguro.
+                      Demostrando competencia en la identificación de amenazas de phishing, 
+                      reconocimiento de ciberacoso y detección de noticias falsas, 
+                      contribuyendo a crear un internet más seguro y confiable.
                     </p>
                   </div>
                 </div>
@@ -1144,7 +1619,7 @@ function App() {
     );
   };
 
-  // Store Component
+  // Store Component (unchanged)
   const StoreComponent = () => {
     const buySkin = async (skinId) => {
       try {
@@ -1244,7 +1719,7 @@ function App() {
     );
   };
 
-  // Credits Component
+  // Credits Component (updated)
   const CreditsComponent = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-900 via-indigo-900 to-purple-900 text-white p-4">
@@ -1264,7 +1739,7 @@ function App() {
               <div className="text-center">
                 <h2 className="text-3xl font-bold mb-4 text-white">Guardianes de la CiberPaz</h2>
                 <p className="text-lg text-blue-200 font-medium">
-                  Un juego educativo sobre ciberseguridad
+                  Un juego educativo completo sobre ciberseguridad
                 </p>
               </div>
               
@@ -1282,7 +1757,17 @@ function App() {
                   <ul className="text-sm space-y-1 text-gray-100">
                     <li>• Identificación de mensajes de phishing</li>
                     <li>• Reconocimiento del ciberacoso</li>
+                    <li>• Detección de noticias falsas</li>
                     <li>• Buenas prácticas de seguridad digital</li>
+                  </ul>
+                </div>
+                
+                <div>
+                  <h3 className="font-bold text-lg mb-2 text-blue-200">🎮 Mecánicas de Juego</h3>
+                  <ul className="text-sm space-y-1 text-gray-100">
+                    <li>• Nivel 1: Exploración espacial con movimiento libre</li>
+                    <li>• Nivel 2: Clasificación rápida de mensajes</li>
+                    <li>• Nivel 3: Endless runner estilo arcade</li>
                   </ul>
                 </div>
                 
@@ -1333,6 +1818,14 @@ function App() {
         return <CyberbullyingGame />;
       case GAME_STATES.CYBERBULLYING_RESULTS:
         return <CyberbullyingResults />;
+      case GAME_STATES.FAKENEWS_INTRO:
+        return <FakeNewsIntro />;
+      case GAME_STATES.FAKENEWS_TUTORIAL:
+        return <FakeNewsTutorial />;
+      case GAME_STATES.FAKENEWS_GAME:
+        return <FakeNewsGame />;
+      case GAME_STATES.FAKENEWS_RESULTS:
+        return <FakeNewsResults />;
       case GAME_STATES.CERTIFICATE:
         return <CertificateScreen />;
       case GAME_STATES.STORE:
