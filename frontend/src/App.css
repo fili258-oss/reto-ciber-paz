@@ -294,3 +294,93 @@ button:focus-visible {
   box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
   border: 2px solid #f87171;
 }
+
+/* Runner game background for Fake News level */
+.runner-background {
+  background: 
+    linear-gradient(180deg, #87CEEB 0%, #98FB98 40%, #90EE90 100%);
+  position: relative;
+}
+
+.runner-background::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="1" fill="white" opacity="0.8"/><circle cx="80" cy="30" r="0.5" fill="white" opacity="0.6"/><circle cx="40" cy="50" r="0.8" fill="white" opacity="0.7"/><circle cx="90" cy="70" r="1.2" fill="white" opacity="0.5"/><circle cx="10" cy="80" r="0.6" fill="white" opacity="0.8"/></svg>') repeat;
+  animation: float 20s infinite linear;
+  pointer-events: none;
+}
+
+@keyframes float {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100px); }
+}
+
+/* News blocks in runner game */
+.news-block {
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: all 0.1s ease-out;
+}
+
+.news-block.fake {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  border: 2px solid #f87171;
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+}
+
+.news-block.real {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border: 2px solid #34d399;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
+
+/* Jump animation for runner character */
+.jump-animation {
+  animation: jump 0.6s ease-out;
+}
+
+@keyframes jump {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-40px); }
+  100% { transform: translateY(0); }
+}
+
+/* Ground pattern for runner game */
+.ground-pattern {
+  background: 
+    repeating-linear-gradient(
+      90deg,
+      #22C55E,
+      #22C55E 10px,
+      #16A34A 10px,
+      #16A34A 20px
+    );
+}
+
+/* Enhanced obstacle visibility */
+.obstacle-enhanced {
+  filter: brightness(1.1) contrast(1.2);
+  transform: scale(1.05);
+}
+
+/* Runner game UI improvements */
+.runner-ui {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+}
+
+/* Distance counter styling */
+.distance-counter {
+  font-family: 'Courier New', monospace;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
