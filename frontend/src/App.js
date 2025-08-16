@@ -155,38 +155,59 @@ function App() {
   const MainMenu = () => {
     const SkinIcon = SKIN_CONFIGS[player?.current_skin || 'default']?.icon || Shield;
     
+    // Check if player qualifies for certificate
+    const qualifiesForCertificate = player?.level1_score >= 10 && player?.level2_score >= 5;
+    
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 text-white">
         <div className="container mx-auto px-4 py-8">
           {/* Header */}
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold mb-2">Guardianes de la CiberPaz</h1>
-            <p className="text-lg opacity-80">¡Protege el mundo digital!</p>
+            <h1 className="text-4xl font-bold mb-2 text-white">Guardianes de la CiberPaz</h1>
+            <p className="text-lg text-gray-200">¡Protege el mundo digital!</p>
           </div>
 
           {/* Player Info */}
           <div className="flex justify-between items-center mb-8">
             <div className="flex items-center gap-2">
-              <SkinIcon className="w-8 h-8" />
-              <span className="text-xl font-semibold">¡Hola, {player?.name}!</span>
+              <SkinIcon className="w-8 h-8 text-white" />
+              <span className="text-xl font-semibold text-white">¡Hola, {player?.name}!</span>
             </div>
             <div className="flex items-center gap-4">
-              <Badge variant="secondary" className="flex items-center gap-1">
+              <Badge variant="secondary" className="flex items-center gap-1 bg-yellow-600 text-white border-yellow-500">
                 <Coins className="w-4 h-4" />
                 {player?.coins || 0}
               </Badge>
-              <Badge variant="outline" className="flex items-center gap-1">
+              <Badge variant="outline" className="flex items-center gap-1 bg-blue-600 text-white border-blue-400">
                 <Users className="w-4 h-4" />
                 {gameStats.total_players} jugadores
               </Badge>
             </div>
           </div>
 
+          {/* Certificate notification */}
+          {qualifiesForCertificate && (
+            <div className="mb-6 p-4 bg-gradient-to-r from-yellow-600 to-yellow-500 rounded-lg text-center">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <Trophy className="w-6 h-6 text-white" />
+                <span className="text-xl font-bold text-white">¡Felicitaciones!</span>
+              </div>
+              <p className="text-white mb-3">Has completado todos los niveles. ¡Mereces un certificado!</p>
+              <Button
+                onClick={() => setGameState(GAME_STATES.CERTIFICATE)}
+                className="bg-white text-yellow-600 hover:bg-gray-100 font-bold"
+              >
+                <Trophy className="w-4 h-4 mr-2" />
+                Ver mi Certificado
+              </Button>
+            </div>
+          )}
+
           {/* Menu Options */}
           <div className="grid gap-6 max-w-2xl mx-auto">
             <Button
               onClick={() => setGameState(GAME_STATES.LEVEL_SELECT)}
-              className="h-20 text-xl bg-green-600 hover:bg-green-700 flex items-center gap-3"
+              className="h-20 text-xl bg-green-600 hover:bg-green-700 flex items-center gap-3 text-white font-bold"
             >
               <Play className="w-8 h-8" />
               Jugar
@@ -195,7 +216,7 @@ function App() {
             <Button
               onClick={() => setGameState(GAME_STATES.STORE)}
               variant="outline"
-              className="h-16 text-lg flex items-center gap-3"
+              className="h-16 text-lg flex items-center gap-3 bg-purple-600 text-white border-purple-400 hover:bg-purple-700"
             >
               <ShoppingCart className="w-6 h-6" />
               Tienda de Skins
@@ -204,7 +225,7 @@ function App() {
             <Button
               onClick={() => setGameState(GAME_STATES.CREDITS)}
               variant="outline"
-              className="h-16 text-lg flex items-center gap-3"
+              className="h-16 text-lg flex items-center gap-3 bg-indigo-600 text-white border-indigo-400 hover:bg-indigo-700"
             >
               <Info className="w-6 h-6" />
               Créditos
