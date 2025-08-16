@@ -70,7 +70,7 @@ function App() {
   const [runnerPosition, setRunnerPosition] = useState({ x: 10, y: 70 });
   const [isJumping, setIsJumping] = useState(false);
   const [obstacles, setObstacles] = useState([]);
-  const [runnerSpeed, setRunnerSpeed] = useState(2);
+  const [runnerSpeed, setRunnerSpeed] = useState(1.5); // Reduced from 2 to 1.5
   const [distance, setDistance] = useState(0);
 
   // Store state
@@ -114,7 +114,7 @@ function App() {
     }
   };
 
-  // Registration Component
+  // Registration Component - Enhanced and more appealing
   const RegistrationScreen = () => {
     const [name, setName] = useState('');
 
@@ -134,32 +134,76 @@ function App() {
     };
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md bg-white shadow-2xl">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold text-blue-800">
+      <div className="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-cyan-500 flex items-center justify-center p-4 animated-bg">
+        <div className="absolute inset-0 bg-pattern opacity-10"></div>
+        <Card className="w-full max-w-lg bg-white/95 backdrop-blur-sm shadow-2xl border-0 animated-card">
+          <CardHeader className="text-center pb-6">
+            <div className="flex justify-center mb-4">
+              <div className="relative">
+                <Shield className="w-20 h-20 text-blue-600 animate-pulse-slow" />
+                <div className="absolute -top-2 -right-2 w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
+                  <Zap className="w-5 h-5 text-white" />
+                </div>
+              </div>
+            </div>
+            <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
               Guardianes de la CiberPaz
             </CardTitle>
-            <p className="text-gray-700 font-medium">¡Aprende ciberseguridad jugando!</p>
+            <div className="mt-3 space-y-2">
+              <p className="text-lg font-semibold text-gray-700">¡Conviértete en un héroe digital!</p>
+              <p className="text-sm text-gray-600">Aprende ciberseguridad jugando y protege el mundo digital</p>
+            </div>
+            <div className="flex justify-center gap-2 mt-4">
+              <Badge className="bg-green-100 text-green-800 border-green-300">🚀 Nivel 1: Anti-Phishing</Badge>
+              <Badge className="bg-orange-100 text-orange-800 border-orange-300">💜 Nivel 2: Anti-Ciberacoso</Badge>
+              <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300">📰 Nivel 3: Fake News</Badge>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-2 text-gray-800">Tu nombre completo:</label>
+          <CardContent className="space-y-6">
+            <div className="space-y-3">
+              <label className="block text-lg font-semibold text-gray-800">
+                Tu nombre completo:
+              </label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ingresa tu nombre"
+                placeholder="Ingresa tu nombre completo"
                 onKeyPress={(e) => e.key === 'Enter' && handleRegister()}
-                className="text-gray-800 border-gray-300"
+                className="text-lg py-3 px-4 border-2 border-blue-300 focus:border-blue-500 rounded-xl text-gray-800"
               />
             </div>
+            
+            <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 border border-blue-200">
+              <div className="flex items-center gap-3 mb-2">
+                <Users className="w-5 h-5 text-blue-600" />
+                <span className="font-semibold text-gray-700">Únete a la comunidad</span>
+              </div>
+              <p className="text-sm text-gray-600">
+                Ya somos <strong className="text-blue-600">{gameStats.total_players}</strong> guardianes protegiendo el mundo digital
+              </p>
+            </div>
+            
             <Button 
               onClick={handleRegister} 
               disabled={!name.trim() || isLoading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg py-3"
+              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold text-xl py-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200"
             >
-              {isLoading ? 'Registrando...' : 'Comenzar Aventura'}
+              {isLoading ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  Registrando...
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Rocket className="w-6 h-6" />
+                  ¡Comenzar Aventura!
+                </div>
+              )}
             </Button>
+            
+            <div className="text-center text-sm text-gray-500">
+              ¡Gratis para siempre! • Sin anuncios • Educación de calidad
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -249,7 +293,7 @@ function App() {
     );
   };
 
-  // Level Select Component
+  // Level Select Component - Updated Level 1 name
   const LevelSelect = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-900 via-indigo-900 to-purple-900 text-white p-4">
@@ -265,17 +309,17 @@ function App() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Level 1 - Phishing */}
+            {/* Level 1 - Anti-Phishing (Changed name) */}
             <Card className="bg-gray-800 border-green-500 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-green-300">
-                  <Rocket className="w-6 h-6" />
-                  Nivel 1: Defensor Espacial
+                  <Shield className="w-6 h-6" />
+                  Nivel 1: Cazador de Phishing
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-green-100 font-medium">
-                  Navega por el espacio y evita los meteoritos maliciosos que intentan dañar tu nave.
+                  Identifica y evita mensajes maliciosos que intentan robar tu información personal.
                 </p>
                 <div className="text-sm text-green-200">
                   <div className="font-medium">Mejor puntaje: {player?.level1_score || 0}</div>
@@ -367,34 +411,34 @@ function App() {
     );
   };
 
-  // Phishing Game Components (existing code - space theme)
+  // Phishing Game Components (keeping existing space theme)
   const PhishingIntro = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 text-white p-4">
         <div className="container mx-auto max-w-2xl">
           <Card className="bg-gray-800/90 border-blue-500 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-2xl text-blue-300">🚀 ¿Qué son los Ataques Espaciales?</CardTitle>
+              <CardTitle className="text-center text-2xl text-blue-300">🛡️ ¿Qué es el Phishing?</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="text-lg">
                 <p className="mb-4 text-gray-100 font-medium">
-                  En el espacio digital, los <strong className="text-red-400">meteoritos maliciosos</strong> representan mensajes de phishing que intentan dañar tu nave con información falsa.
+                  El <strong className="text-red-400">phishing</strong> es cuando alguien se hace pasar por otro para engañarte y robar tu información personal.
                 </p>
                 
                 <div className="grid md:grid-cols-2 gap-4 mb-6">
                   <div className="bg-red-600/30 p-4 rounded-lg border border-red-500">
-                    <h3 className="font-bold mb-2 text-red-200">☄️ Meteorito Peligroso</h3>
+                    <h3 className="font-bold mb-2 text-red-200">❌ Mensaje Peligroso</h3>
                     <p className="text-sm text-red-100">"¡Tu cuenta será bloqueada! Haz clic aquí para confirmar tu contraseña"</p>
                   </div>
                   <div className="bg-green-600/30 p-4 rounded-lg border border-green-500">
-                    <h3 className="font-bold mb-2 text-green-200">⭐ Estrella Segura</h3>
+                    <h3 className="font-bold mb-2 text-green-200">✅ Mensaje Seguro</h3>
                     <p className="text-sm text-green-100">"¡Feliz cumpleaños! Que tengas un día maravilloso"</p>
                   </div>
                 </div>
                 
                 <p className="text-blue-200 font-medium">
-                  ¡Tu misión es recolectar solo las estrellas seguras y evitar los meteoritos peligrosos!
+                  ¡Tu misión es recolectar solo los mensajes seguros y evitar los peligrosos!
                 </p>
               </div>
               
@@ -417,7 +461,7 @@ function App() {
         <div className="container mx-auto max-w-2xl">
           <Card className="bg-gray-800/90 border-blue-500 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-2xl text-blue-300">🎮 Tutorial Espacial</CardTitle>
+              <CardTitle className="text-center text-2xl text-blue-300">🎮 Tutorial Cazador de Phishing</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
@@ -443,11 +487,11 @@ function App() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-green-600/30 p-3 rounded-lg text-center border border-green-500">
                     <div className="text-2xl mb-1">⭐</div>
-                    <p className="text-sm text-green-100 font-medium">Recolecta ESTRELLAS<br/>+1 punto, +monedas</p>
+                    <p className="text-sm text-green-100 font-medium">Recolecta MENSAJES SEGUROS<br/>+1 punto, +monedas</p>
                   </div>
                   <div className="bg-red-600/30 p-3 rounded-lg text-center border border-red-500">
                     <div className="text-2xl mb-1">☄️</div>
-                    <p className="text-sm text-red-100 font-medium">Evita METEORITOS<br/>-1 vida</p>
+                    <p className="text-sm text-red-100 font-medium">Evita PHISHING<br/>-1 vida</p>
                   </div>
                 </div>
               </div>
@@ -456,7 +500,7 @@ function App() {
                 onClick={() => startPhishingGame()}
                 className="w-full bg-green-600 hover:bg-green-700 text-white text-lg py-3 font-bold"
               >
-                ¡Iniciar Misión Espacial!
+                ¡Iniciar Misión!
               </Button>
             </CardContent>
           </Card>
@@ -1095,7 +1139,7 @@ function App() {
     );
   };
 
-  // Fake News Components - NEW LEVEL 3
+  // Fake News Components - Level 3 with improved speed and mobile fixes
   const FakeNewsIntro = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-yellow-900 via-orange-900 to-red-900 text-white p-4">
@@ -1196,7 +1240,7 @@ function App() {
     );
   };
 
-  // Start Fake News Game
+  // Start Fake News Game - Improved speed and mobile optimization
   const startFakeNewsGame = () => {
     setGameScore(0);
     setLives(3);
@@ -1204,7 +1248,7 @@ function App() {
     setDistance(0);
     setRunnerPosition({ x: 10, y: 70 });
     setObstacles([]);
-    setRunnerSpeed(2);
+    setRunnerSpeed(1.5); // Reduced from 2
     setIsJumping(false);
     setGameState(GAME_STATES.FAKENEWS_GAME);
     startRunnerGame();
@@ -1234,10 +1278,10 @@ function App() {
       setObstacles(prev => [...prev, newObstacle]);
     };
 
-    // Spawn obstacles every 2-4 seconds
+    // Spawn obstacles every 3-5 seconds (increased from 2-4)
     const spawnInterval = setInterval(() => {
       spawnObstacle();
-    }, 2000 + Math.random() * 2000);
+    }, 3000 + Math.random() * 2000);
 
     // Game runs for 60 seconds
     setTimeout(() => {
@@ -1248,7 +1292,7 @@ function App() {
     }, 60000);
   };
 
-  // Fake News Game Component
+  // Fake News Game Component - Fixed mobile text issues and speed
   const FakeNewsGame = () => {
     const SkinIcon = SKIN_CONFIGS[player?.current_skin || 'default']?.icon || ArrowRight;
 
@@ -1302,13 +1346,13 @@ function App() {
         // Update distance
         setDistance(d => d + runnerSpeed);
         
-        // Increase speed gradually
-        setRunnerSpeed(speed => Math.min(speed + 0.01, 5));
+        // Increase speed gradually (slower progression)
+        setRunnerSpeed(speed => Math.min(speed + 0.005, 3));
         
         // Update obstacles
         setObstacles(prev => {
           return prev.map(obstacle => {
-            const newX = obstacle.x - runnerSpeed * 2;
+            const newX = obstacle.x - runnerSpeed * 1.5; // Reduced multiplier
             
             // Check collision
             if (newX <= 20 && newX >= 5 && 
@@ -1401,30 +1445,32 @@ function App() {
             <SkinIcon className="w-12 h-12 text-blue-600" />
           </div>
 
-          {/* Obstacles */}
+          {/* Obstacles - Improved mobile display */}
           {obstacles.map(obstacle => (
             <div
               key={obstacle.id}
-              className={`absolute px-3 py-2 rounded-lg text-xs font-bold transform -translate-x-1/2 -translate-y-1/2 ${
+              className={`absolute news-obstacle transform -translate-x-1/2 -translate-y-1/2 ${
                 obstacle.type === 'fake' 
                   ? 'bg-red-600 text-white border-2 border-red-400' 
                   : 'bg-green-600 text-white border-2 border-green-400'
-              } shadow-lg`}
+              } rounded-lg shadow-lg font-bold`}
               style={{ 
                 left: `${obstacle.x}%`, 
                 top: `${obstacle.y}%`,
                 width: `${obstacle.width}%`,
                 height: `${obstacle.height}%`,
-                maxWidth: '200px'
+                minWidth: '120px',
+                maxWidth: '200px',
+                padding: '8px 12px'
               }}
             >
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 overflow-hidden">
                 {obstacle.type === 'fake' ? (
-                  <AlertTriangle className="w-3 h-3" />
+                  <AlertTriangle className="w-3 h-3 flex-shrink-0" />
                 ) : (
-                  <CheckCircle className="w-3 h-3" />
+                  <CheckCircle className="w-3 h-3 flex-shrink-0" />
                 )}
-                <span className="text-xs">{obstacle.text}</span>
+                <span className="text-xs sm:text-sm truncate">{obstacle.text}</span>
               </div>
             </div>
           ))}
@@ -1439,7 +1485,7 @@ function App() {
 
         {/* Instructions */}
         <div className="text-center p-4 bg-black/30 backdrop-blur">
-          <p className="text-sm font-medium text-white">
+          <p className="text-xs sm:text-sm font-medium text-white">
             <strong>ESPACIO</strong> o <strong>TOCA</strong> para saltar • 
             <span className="text-red-300"> Salta sobre noticias FALSAS</span> • 
             <span className="text-green-300"> Deja pasar noticias REALES</span>
@@ -1555,8 +1601,8 @@ function App() {
                     <div className="grid md:grid-cols-3 gap-4 my-6">
                       <div className="bg-green-100 border-2 border-green-500 rounded-lg p-4">
                         <div className="flex items-center gap-2 justify-center">
-                          <Rocket className="w-6 h-6 text-green-600" />
-                          <span className="font-bold text-green-800">Nivel 1: Defensor Espacial</span>
+                          <Shield className="w-6 h-6 text-green-600" />
+                          <span className="font-bold text-green-800">Nivel 1: Cazador de Phishing</span>
                         </div>
                         <p className="text-green-700 mt-2">Puntaje: {player?.level1_score} puntos</p>
                       </div>
