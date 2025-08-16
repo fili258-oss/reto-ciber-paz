@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 
 class CyberPazAPITester:
-    def __init__(self, base_url="https://cyberpaz.preview.emergentagent.com"):
+    def __init__(self, base_url="https://8b3fb60e-dc37-4ba9-8362-84f7b42c8791.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.test_player_id = None
