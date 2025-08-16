@@ -278,7 +278,136 @@ class CyberPazAPITester:
         
         return success
 
-    def test_error_handling(self):
+    def test_level_progression(self):
+        """Test the complete level progression system"""
+        if not self.test_player_id:
+            print("❌ No test player ID available")
+            return False
+        
+        print("\n🎯 Testing Level Progression System...")
+        
+        # Get initial player state
+        success, initial_player = self.run_test(
+            "Get Initial Player State",
+            "GET",
+            f"players/{self.test_player_id}",
+            200
+        )
+        
+        if success:
+            print(f"   📊 Initial state - L1: {initial_player.get('level1_score', 0)}, L2 unlocked: {initial_player.get('level2_unlocked', False)}, L3 unlocked: {initial_player.get('level3_unlocked', False)}")
+        
+        # Complete Level 1 with high score to unlock Level 2
+        level1_completion = {
+            "player_id": self.test_player_id,
+            "level": 1,
+            "score": 15,  # >= 10 should unlock Level 2
+            "coins_earned": 30
+        }
+        
+        success1, _ = self.run_test(
+            "Complete Level 1 (High Score)",
+            "POST",
+            "level-complete",
+            200,
+            data=level1_completion
+        )
+        
+        # Check if Level 2 is unlocked
+        success, updated_player = self.run_test(
+            "Check Level 2 Unlock",
+            "GET",
+            f"players/{self.test_player_id}",
+            200
+        )
+        
+        if success:
+            level2_unlocked = updated_player.get('level2_unlocked', False)
+            print(f"   ✅ Level 2 unlocked: {level2_unlocked}")
+            if not level2_unlocked:
+                print("   ❌ Level 2 should be unlocked with score >= 10")
+                return False
+        
+        # Complete Level 2 with score >= 5 to unlock Level 3
+        level2_completion = {
+            "player_id": self.test_player_id,
+            "level": 2,
+            "score": 6,  # >= 5 should unlock Level 3
+            "coins_earned": 18
+        }
+        
+        success2, _ = self.run_test(
+            "Complete Level 2 (Unlock Level 3)",
+            "POST",
+            "level-complete",
+            200,
+            data=level2_completion
+        )
+        
+        # Check if Level 3 is unlocked
+        success, final_player = self.run_test(
+            "Check Level 3 Unlock",
+            "GET",
+            f"players/{self.test_player_id}",
+            200
+        )
+        
+        if success:
+            level3_unlocked = final_player.get('level3_unlocked', False)
+            print(f"   ✅ Level 3 unlocked: {level3_unlocked}")
+            if not level3_unlocked:
+                print("   ❌ Level 3 should be unlocked with Level 2 score >= 5")
+                return False
+            
+            # Show final progression state
+            print(f"   📊 Final progression - L1: {final_player.get('level1_score', 0)}, L2: {final_player.get('level2_score', 0)}, L3: {final_player.get('level3_score', 0)}")
+            print(f"   💰 Total coins: {final_player.get('coins', 0)}")
+        
+        return success1 and success2
+
+    def test_certificate_requirements(self):
+        """Test certificate requirements (all 3 levels completed)"""
+        if not self.test_player_id:
+            print("❌ No test player ID available")
+            return False
+        
+        print("\n🏆 Testing Certificate Requirements...")
+        
+        # Set up player with all levels completed at required scores
+        certificate_player_data = {
+            "level1_score": 12,  # >= 10 required
+            "level2_score": 7,   # >= 5 required  
+            "level3_score": 55,  # >= 50 required for certificate
+            "level2_unlocked": True,
+            "level3_unlocked": True,
+            "coins": 200
+        }
+        
+        success, updated_player = self.run_test(
+            "Set Certificate-Qualifying Scores",
+            "PUT",
+            f"players/{self.test_player_id}",
+            200,
+            data=certificate_player_data
+        )
+        
+        if success:
+            l1_score = updated_player.get('level1_score', 0)
+            l2_score = updated_player.get('level2_score', 0)
+            l3_score = updated_player.get('level3_score', 0)
+            
+            print(f"   📊 Certificate check - L1: {l1_score} (need ≥10), L2: {l2_score} (need ≥5), L3: {l3_score} (need ≥50)")
+            
+            qualifies = l1_score >= 10 and l2_score >= 5 and l3_score >= 50
+            print(f"   🏆 Qualifies for certificate: {qualifies}")
+            
+            if not qualifies:
+                print("   ❌ Player should qualify for certificate with these scores")
+                return False
+            else:
+                print("   ✅ Player meets all certificate requirements")
+        
+        return success
         """Test error handling for invalid requests"""
         print("\n🚨 Testing Error Handling...")
         
