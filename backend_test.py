@@ -80,7 +80,20 @@ class CyberPazAPITester:
             else:
                 print("   ❌ Cyberbullying data structure incorrect")
         
-        return success1 and success2
+        # Test fake news messages (NEW LEVEL 3)
+        success3, fakenews_data = self.run_test("Fake News Messages", "GET", "fake-news-messages", 200)
+        if success3:
+            if 'real' in fakenews_data and 'fake' in fakenews_data:
+                print(f"   ✅ Fake News data structure correct: {len(fakenews_data['real'])} real, {len(fakenews_data['fake'])} fake messages")
+                # Show some examples
+                if fakenews_data['fake']:
+                    print(f"   📰 Example fake news: {fakenews_data['fake'][0]['text']}")
+                if fakenews_data['real']:
+                    print(f"   📰 Example real news: {fakenews_data['real'][0]['text']}")
+            else:
+                print("   ❌ Fake News data structure incorrect")
+        
+        return success1 and success2 and success3
 
     def test_store_skins(self):
         """Test getting store skins"""
