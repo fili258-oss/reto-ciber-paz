@@ -25,6 +25,7 @@ const GAME_STATES = {
   CYBERBULLYING_TUTORIAL: 'cyberbullying_tutorial',
   CYBERBULLYING_GAME: 'cyberbullying_game',
   CYBERBULLYING_RESULTS: 'cyberbullying_results',
+  CERTIFICATE: 'certificate',
   STORE: 'store',
   CREDITS: 'credits'
 };
