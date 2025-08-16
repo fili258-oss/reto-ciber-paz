@@ -408,6 +408,8 @@ class CyberPazAPITester:
                 print("   ✅ Player meets all certificate requirements")
         
         return success
+
+    def test_error_handling(self):
         """Test error handling for invalid requests"""
         print("\n🚨 Testing Error Handling...")
         
