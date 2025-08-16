@@ -205,7 +205,31 @@ class CyberPazAPITester:
             data=level2_data
         )
         
-        return success1 and success2
+        if success2:
+            print(f"   ✅ Level 2 completion successful")
+            print(f"   ✅ Should unlock Level 3 (score >= 5)")
+        
+        # Test Level 3 completion (NEW)
+        level3_data = {
+            "player_id": self.test_player_id,
+            "level": 3,
+            "score": 75,
+            "coins_earned": 30
+        }
+        
+        success3, result3 = self.run_test(
+            "Level 3 Completion",
+            "POST",
+            "level-complete",
+            200,
+            data=level3_data
+        )
+        
+        if success3:
+            print(f"   ✅ Level 3 completion successful")
+            print(f"   ✅ High score should qualify for certificate (score >= 50)")
+        
+        return success1 and success2 and success3
 
     def test_store_purchase(self):
         """Test store skin purchase"""
